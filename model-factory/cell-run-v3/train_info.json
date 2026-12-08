@@ -1,0 +1,32 @@
+{
+ "framework": "Halo scripts/training/sft.py (DistributedSFTTrainer)",
+ "platform": "Modal H100 (FALLBACK - see platform_note)",
+ "platform_note": "Del's alternation assigned this iteration to Kaggle. Kaggle was genuinely attempted first: the v3 training data was uploaded as the private Kaggle dataset aeeeeeeee/cell-pack-v3, a T4 fit/speed smoke kernel (aeeeeeeee/cellgemma-t4-smoke) and the full training kernel (aeeeeeeee/cellgemma-v3-train, 4-bit NF4 + gradient checkpointing + effective batch 4, exactly the prescribed T4 config) were both pushed. Neither kernel ever started: both sat in KernelWorkerStatus QUEUED for the entire attempt window (smoke ~80 min, training kernel ~25 min of polling, on top of the smoke's earlier queue time) and Kaggle never scheduled either job, so the config could not run on Kaggle T4. Training therefore fell back to Modal via the sandbox bridge, on the identical v1/v2 Halo pipeline. The fallback is stated plainly here and in HANDOFF.md; the Kaggle kernels were left queued and may still run later, which would produce a duplicate QLoRA adapter in the train kernel's output (unclaimed, not used for the verdict).",
+ "kaggle_attempt": {
+  "dataset": "aeeeeeeee/cell-pack-v3 (train_conv.jsonl, 1,070 rows)",
+  "smoke_kernel": "aeeeeeeee/cellgemma-t4-smoke - QUEUED, never started",
+  "train_kernel": "aeeeeeeee/cellgemma-v3-train - QUEUED, never started"
+ },
+ "app_id": "ap-uyymUpzCLnFoSGdkILSNuc",
+ "config": "cell-run-v3/cell_full_v3.yaml (identical hyper-parameters to v1/v2)",
+ "data": "cell-pack-v3/train.jsonl (1,070 PANC-1 rows, deepened harvest, conversation-wrapped)",
+ "method": "FRESH LoRA from google/cellgemma-e4b (not from v1/v2): r=64 alpha=128 on q/k/v/o/gate/up/down, lr 1e-4 cosine, completions-only loss, max_length 8192, batch 2 x accum 2",
+ "epochs": 3,
+ "steps": 762,
+ "seed": 20261206,
+ "train_runtime_s": 1648,
+ "final_train_loss_avg": 4.434,
+ "adapter": "cell-run-v3/adapter/ (adapter_model.safetensors downloaded from the volume and verified: 516 tensors, 279,122,120 bytes, header offsets match file size; adapter_config.json + chat_template.jinja also local. tokenizer.json / tokenizer_config.json / scheduler.pt / README.md / trainer_state.json remain only on the volume after repeated bridge download failures - same gap as v2; all are base-model boilerplate also present in cell-run/adapter/) and Modal volume halo-cell-adapter-v3:/adapter (checkpoint-762)",
+ "modal_volume": "halo-cell-adapter-v3",
+ "apps": {
+  "training": "ap-uyymUpzCLnFoSGdkILSNuc",
+  "eval_panc1_v3": {
+   "20261206": "ap-cliQupYkoIVlqcXfu4phty",
+   "20261207": "ap-UTy3fLi58X9Zqm4yonwCuL (first attempt ap-wms9mTsHV6e78aQVxcJg7M lost its client to a sandbox SIGTERM and was re-run; a second orphan ap-XRzLVKFXRPkFZa0dmtsrzj from a diagnostic timeout was stopped unused)",
+   "20261208": "see gens file eval_panc1_v3_s20261208.json"
+  },
+  "eval_aspc1_v3": {
+   "20261206": "see gens file eval_aspc1_v3_s20261206.json"
+  }
+ }
+}

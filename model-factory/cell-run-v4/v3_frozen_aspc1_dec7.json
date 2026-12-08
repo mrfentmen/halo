@@ -1,0 +1,34 @@
+{
+ "protocol": "frozen",
+ "dataset": "eval_aspc1",
+ "baseline": {
+  "mean_pearson_delta_top50": 0.0789266411002004,
+  "n_rows": 1139
+ },
+ "sides": {
+  "base_s20261206": {
+   "mean_pearson_delta_top50": -0.04898798565827407,
+   "median_pearson_delta_top50": -0.06465103399647008,
+   "n_rows": 1139,
+   "n_parse_fail": 0
+  },
+  "v1_s20261206": {
+   "mean_pearson_delta_top50": -0.05038902684540346,
+   "median_pearson_delta_top50": -0.06550975020245084,
+   "n_rows": 1139,
+   "n_parse_fail": 0
+  },
+  "v2_s20261206": {
+   "mean_pearson_delta_top50": -0.06774907223754648,
+   "median_pearson_delta_top50": -0.070222782247929,
+   "n_rows": 1139,
+   "n_parse_fail": 0
+  },
+  "v3_s20261206": {
+   "mean_pearson_delta_top50": -0.058330658002811585,
+   "median_pearson_delta_top50": -0.06612645579468537,
+   "n_rows": 1139,
+   "n_parse_fail": 0
+  }
+ }
+}

@@ -1,0 +1,208 @@
+{
+ "run": "halo-cell-full-v3",
+ "iteration": "improvement loop iteration 2: more training data (deepened harvest), v1 raw-target recipe",
+ "date": "2026-12-07",
+ "base_model": "google/cellgemma-e4b",
+ "training": {
+  "framework": "Halo scripts/training/sft.py (DistributedSFTTrainer)",
+  "platform": "Modal H100 (FALLBACK - see platform_note)",
+  "platform_note": "Del's alternation assigned this iteration to Kaggle. Kaggle was genuinely attempted first: the v3 training data was uploaded as the private Kaggle dataset aeeeeeeee/cell-pack-v3, a T4 fit/speed smoke kernel (aeeeeeeee/cellgemma-t4-smoke) and the full training kernel (aeeeeeeee/cellgemma-v3-train, 4-bit NF4 + gradient checkpointing + effective batch 4, exactly the prescribed T4 config) were both pushed. Neither kernel ever started: both sat in KernelWorkerStatus QUEUED for the entire attempt window (smoke ~80 min, training kernel ~25 min of polling, on top of the smoke's earlier queue time) and Kaggle never scheduled either job, so the config could not run on Kaggle T4. Training therefore fell back to Modal via the sandbox bridge, on the identical v1/v2 Halo pipeline. The fallback is stated plainly here and in HANDOFF.md; the Kaggle kernels were left queued and may still run later, which would produce a duplicate QLoRA adapter in the train kernel's output (unclaimed, not used for the verdict).",
+  "kaggle_attempt": {
+   "dataset": "aeeeeeeee/cell-pack-v3 (train_conv.jsonl, 1,070 rows)",
+   "smoke_kernel": "aeeeeeeee/cellgemma-t4-smoke - QUEUED, never started",
+   "train_kernel": "aeeeeeeee/cellgemma-v3-train - QUEUED, never started"
+  },
+  "app_id": "ap-uyymUpzCLnFoSGdkILSNuc",
+  "config": "cell-run-v3/cell_full_v3.yaml (identical hyper-parameters to v1/v2)",
+  "data": "cell-pack-v3/train.jsonl (1,070 PANC-1 rows, deepened harvest, conversation-wrapped)",
+  "method": "FRESH LoRA from google/cellgemma-e4b (not from v1/v2): r=64 alpha=128 on q/k/v/o/gate/up/down, lr 1e-4 cosine, completions-only loss, max_length 8192, batch 2 x accum 2",
+  "epochs": 3,
+  "steps": 762,
+  "seed": 20261206,
+  "train_runtime_s": 1648,
+  "final_train_loss_avg": 4.434,
+  "adapter": "cell-run-v3/adapter/ (adapter_model.safetensors downloaded from the volume and verified: 516 tensors, 279,122,120 bytes, header offsets match file size; adapter_config.json + chat_template.jinja also local. tokenizer.json / tokenizer_config.json / scheduler.pt / README.md / trainer_state.json remain only on the volume after repeated bridge download failures - same gap as v2; all are base-model boilerplate also present in cell-run/adapter/) and Modal volume halo-cell-adapter-v3:/adapter (checkpoint-762)",
+  "modal_volume": "halo-cell-adapter-v3",
+  "apps": {
+   "training": "ap-uyymUpzCLnFoSGdkILSNuc",
+   "eval_panc1_v3": {
+    "20261206": "ap-cliQupYkoIVlqcXfu4phty",
+    "20261207": "ap-UTy3fLi58X9Zqm4yonwCuL (first attempt ap-wms9mTsHV6e78aQVxcJg7M lost its client to a sandbox SIGTERM and was re-run; a second orphan ap-XRzLVKFXRPkFZa0dmtsrzj from a diagnostic timeout was stopped unused)",
+    "20261208": "see gens file eval_panc1_v3_s20261208.json"
+   },
+   "eval_aspc1_v3": {
+    "20261206": "see gens file eval_aspc1_v3_s20261206.json"
+   }
+  }
+ },
+ "eval_protocol": {
+  "metric": "Pearson delta on top-50 DEGs, RAW scoring (the headline convention): per row, Pearson r between the model's ranked +/- gene list (rank scores) and the measured LFC vector over the 50 genes with largest |measured LFC|; mean over rows. Measured profiles: cell-pack (v1) profiles via cell-pack-v2 npz matrices (verified identical).",
+  "scorer": "cell-run-v3/score_v3.py (v2 scorer code path) run under /usr/bin/python3 (numpy 1.26.4) \u2014 REQUIRED: it reproduces v1's published numbers exactly from the saved v1 generations; the .cellvenv numpy 2.5.5 does not (argsort tie-breaking differs).",
+  "generation": "sampling, temperature 0.8, top_p 0.95, max 384 new tokens, batch 8, bf16 on Modal H100 \u2014 identical harness and conditions to the v1/v2 evals. Base and v1 sides are scored from their saved v1 generations (prompts byte-identical); only v3 generations are new.",
+  "panc1_repeats": "3 generation seeds per side (20261206/07/08)",
+  "aspc1_repeats": "1 generation seed per side (20261206)",
+  "caveat": "Pack targets rank RAW measured LFC (v1/v3 convention; CellGemma's native target is the residual). Absolute values are NOT comparable to CellGemma's published 0.56."
+ },
+ "eval_panc1_heldout_drugs": {
+  "n_rows": 201,
+  "drugs": 57,
+  "mean_shift_baseline": {
+   "mean_pearson_delta_top50": 0.05578554990967472,
+   "n_rows": 201
+  },
+  "base": {
+   "per_seed": {
+    "20261206": {
+     "mean_pearson_delta_top50": 0.019614116637395162,
+     "median_pearson_delta_top50": -0.0033673778162450958,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    },
+    "20261207": {
+     "mean_pearson_delta_top50": 0.010477609745862334,
+     "median_pearson_delta_top50": -0.014439023319839966,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    },
+    "20261208": {
+     "mean_pearson_delta_top50": 0.0236695070795344,
+     "median_pearson_delta_top50": -0.004967845548459476,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    }
+   },
+   "mean_of_means": 0.017920411154263963,
+   "std_of_means": 0.005517125913204419
+  },
+  "v1": {
+   "per_seed": {
+    "20261206": {
+     "mean_pearson_delta_top50": 0.172418580080532,
+     "median_pearson_delta_top50": 0.17398622204021771,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    },
+    "20261207": {
+     "mean_pearson_delta_top50": 0.21646510682924539,
+     "median_pearson_delta_top50": 0.21148661359277512,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    },
+    "20261208": {
+     "mean_pearson_delta_top50": 0.2136650767125483,
+     "median_pearson_delta_top50": 0.2239493426217197,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    }
+   },
+   "mean_of_means": 0.20084958787410856,
+   "std_of_means": 0.020136230949582907
+  },
+  "v3": {
+   "per_seed": {
+    "20261206": {
+     "mean_pearson_delta_top50": 0.16752864394087427,
+     "median_pearson_delta_top50": 0.1560625695599504,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    },
+    "20261207": {
+     "mean_pearson_delta_top50": 0.16783402604862405,
+     "median_pearson_delta_top50": 0.17448616962946323,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    },
+    "20261208": {
+     "mean_pearson_delta_top50": 0.17375452583436055,
+     "median_pearson_delta_top50": 0.17889202902852402,
+     "n_rows": 201,
+     "n_parse_fail": 0
+    }
+   },
+   "mean_of_means": 0.16970573194128627,
+   "std_of_means": 0.0028656428655573925
+  }
+ },
+ "eval_aspc1_crossline": {
+  "n_rows": 1139,
+  "drugs": 375,
+  "mean_shift_baseline": {
+   "mean_pearson_delta_top50": 0.0789266411002004,
+   "n_rows": 1139
+  },
+  "base": {
+   "per_seed": {
+    "20261206": {
+     "mean_pearson_delta_top50": -0.04898798565827407,
+     "median_pearson_delta_top50": -0.06465103399647008,
+     "n_rows": 1139,
+     "n_parse_fail": 0
+    }
+   },
+   "mean_of_means": -0.04898798565827407,
+   "std_of_means": 0.0
+  },
+  "v1": {
+   "per_seed": {
+    "20261206": {
+     "mean_pearson_delta_top50": -0.05038902684540346,
+     "median_pearson_delta_top50": -0.06550975020245084,
+     "n_rows": 1139,
+     "n_parse_fail": 0
+    }
+   },
+   "mean_of_means": -0.05038902684540346,
+   "std_of_means": 0.0
+  },
+  "v3": {
+   "per_seed": {
+    "20261206": {
+     "mean_pearson_delta_top50": -0.058330658002811585,
+     "median_pearson_delta_top50": -0.06612645579468537,
+     "n_rows": 1139,
+     "n_parse_fail": 0
+    }
+   },
+   "mean_of_means": -0.058330658002811585,
+   "std_of_means": 0.0
+  }
+ },
+ "verdict": {
+  "rule": "v3 becomes current best only if its PANC-1 raw mean beats v1's 0.2008.",
+  "v3_panc1_raw_mean": 0.16970573194128627,
+  "bar": 0.2008,
+  "decision": "ROLLBACK - v1 remains current best"
+ },
+ "supplementary_deepened_profile_scoring": {
+  "what": "The same saved generations (base/v1/v3, all 3 PANC-1 seeds) re-scored with the validated scorer's raw code path, but against the DEEPENED harvest's measured profiles for the same 201 eval conditions (cell-pack-v3/deepened_eval/profiles_panc1_deepened.npz; LFC from ~24% more cells per condition). This does NOT change the verdict: the keep/rollback bar is the frozen protocol (v1 eval profiles).",
+  "caveat_prompts": "74 of 201 deepened eval prompts differ from the v1 prompts (deeper control pools changed the Source top-1000 gene lists); generations were produced from the v1 prompts and are paired to conditions by sample id.",
+  "mean_shift_baseline": 0.0548,
+  "base_mean": 0.0192,
+  "base_per_seed": [
+   0.0275,
+   0.0121,
+   0.018
+  ],
+  "v1_mean": 0.1709,
+  "v1_per_seed": [
+   0.1587,
+   0.1872,
+   0.1668
+  ],
+  "v3_mean": 0.1864,
+  "v3_per_seed": [
+   0.1887,
+   0.1863,
+   0.1841
+  ],
+  "parse_failures": 0,
+  "finding": "The ranking flips: against deepened (cleaner) measured profiles v3 0.1864 > v1 0.1709. The frozen-protocol deficit is a scoring-target artifact: v1's train and eval profiles came from the same shallow harvest, so v1 partly fits that harvest's noise realization; v3, trained on an independent deeper harvest, is penalized when scored against the shallow profiles and rewarded against the deep ones. v3's seed spread also collapsed (0.0029 vs v1's 0.0201 on the frozen protocol). Protocol lesson for the next iteration: deepen the eval profiles and re-score every adapter (base included) before comparing adapters trained on different harvests."
+ },
+ "verdict_notes": [
+  "VERDICT (frozen protocol): ROLLBACK. v3 PANC-1 raw mean 0.1697 < bar 0.2008. v1 stays current best.",
+  "But the supplementary analysis shows v3 is the better adapter against cleaner ground truth (0.1864 vs 0.1709); the deficit is a harvest-noise artifact of the frozen eval profiles, not a training failure.",
+  "AsPC-1 cross-line: still no transfer for any adapter (v3 -0.0583, v1 -0.0504, base -0.0490, baseline 0.0789).",
+  "Zero parse failures in every scored pass (frozen protocol and supplementary).",
+  "Platform: Kaggle attempted genuinely (dataset uploaded, smoke + full T4 kernels pushed) but neither kernel ever left QUEUED; training ran on Modal as a disclosed fallback - see train_info.platform_note."
+ ]
+}

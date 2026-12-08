@@ -1,0 +1,100 @@
+{
+ "protocol": "pooled",
+ "dataset": "eval_panc1",
+ "baseline": {
+  "mean_pearson_delta_top50": 0.05482144540623147,
+  "n_rows": 201
+ },
+ "sides": {
+  "base_s20261206": {
+   "mean_pearson_delta_top50": 0.027517385494607468,
+   "median_pearson_delta_top50": 0.0003100682353769605,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "base_s20261207": {
+   "mean_pearson_delta_top50": 0.012127300302611213,
+   "median_pearson_delta_top50": -0.014439023319839966,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "base_s20261208": {
+   "mean_pearson_delta_top50": 0.018001007089241797,
+   "median_pearson_delta_top50": -0.005519495318461911,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v1_s20261206": {
+   "mean_pearson_delta_top50": 0.15865595007291822,
+   "median_pearson_delta_top50": 0.17003455063897566,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v1_s20261207": {
+   "mean_pearson_delta_top50": 0.18722618483338951,
+   "median_pearson_delta_top50": 0.18746612903413393,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v1_s20261208": {
+   "mean_pearson_delta_top50": 0.16680683670567245,
+   "median_pearson_delta_top50": 0.16184960136071216,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v2_s20261206": {
+   "mean_pearson_delta_top50": 0.09058221450915512,
+   "median_pearson_delta_top50": 0.08651946141413196,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v2_s20261207": {
+   "mean_pearson_delta_top50": 0.07318355203576965,
+   "median_pearson_delta_top50": 0.08476347094111676,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v2_s20261208": {
+   "mean_pearson_delta_top50": 0.04433189561976916,
+   "median_pearson_delta_top50": 0.06605114943980986,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v3_s20261206": {
+   "mean_pearson_delta_top50": 0.188666727144946,
+   "median_pearson_delta_top50": 0.2031065907759929,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v3_s20261207": {
+   "mean_pearson_delta_top50": 0.18632437963954862,
+   "median_pearson_delta_top50": 0.216311651266501,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v3_s20261208": {
+   "mean_pearson_delta_top50": 0.18407724875057443,
+   "median_pearson_delta_top50": 0.2030601145952423,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v4_s20261206": {
+   "mean_pearson_delta_top50": 0.188666727144946,
+   "median_pearson_delta_top50": 0.2031065907759929,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v4_s20261207": {
+   "mean_pearson_delta_top50": 0.18632437963954862,
+   "median_pearson_delta_top50": 0.216311651266501,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  },
+  "v4_s20261208": {
+   "mean_pearson_delta_top50": 0.18407724875057443,
+   "median_pearson_delta_top50": 0.2030601145952423,
+   "n_rows": 201,
+   "n_parse_fail": 0
+  }
+ }
+}

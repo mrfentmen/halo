@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Factory — specialized AI models in a few clicks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#ededef; --secondary:#8a8a97; --muted:#6e6e78; --line:#232329; --bg:#000000;
+    --card:#111113; --raised:#0a0a0a; --hover:#181818;
+    --accent:#6c47ff; --accent2:#8b6cff; --accent-ink:#ffffff;
+    --good:#22c55e; --good-ink:#4ade80; --warn:#f59e0b; --warn-ink:#fbbf24;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  .pixel{font-family:"Silkscreen","Geist Mono",monospace}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{position:sticky;top:0;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{max-width:1060px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:22px}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:var(--ink)}
+  .logo .mark{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:#fff;font-family:"Silkscreen",monospace;font-size:16px;box-shadow:0 0 18px rgba(108,71,255,.55)}
+  .logo .fac{font-family:"Silkscreen",monospace;color:var(--accent2);font-weight:700}
+  .nav nav{margin-left:auto;display:flex;gap:18px;font-size:14px;font-family:"Geist Mono",monospace}
+  .nav nav a{color:var(--secondary)}
+  .nav nav a:hover{color:var(--ink);text-decoration:none}
+  main{max-width:1060px;margin:0 auto;padding:0 20px 80px}
+  .hero{padding:30px 0 26px;text-align:center;background:radial-gradient(560px 300px at 50% -60px, rgba(108,71,255,.22), transparent 70%)}
+  .hero h1{font-size:48px;line-height:1.06;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+  .hero h1 em{font-style:normal;color:var(--accent2);font-family:"Silkscreen",monospace;font-weight:700;font-size:.92em}
+  .hero p{font-size:18.5px;color:var(--secondary);max-width:660px;margin:0 auto 26px}
+  .cta{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:13px 26px;border-radius:10px;font-weight:700;font-size:16px;border:1px solid var(--accent);cursor:pointer;font:inherit;box-shadow:0 0 22px rgba(108,71,255,.35)}
+  .cta:hover{background:#7a5aff}
+  .cta.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .cta.secondary:hover{background:var(--hover)}
+  .cta:disabled{opacity:.45;cursor:not-allowed}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:36px 0 8px;text-align:left}
+  .how .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .how .n{font-weight:700;color:var(--accent2);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-family:"Geist Mono",monospace}
+  .how h3{margin:6px 0 6px;font-size:17px}
+  .how p{margin:0;color:var(--secondary);font-size:14.5px}
+  h2.section{font-size:29px;letter-spacing:-.02em;margin:54px 0 6px;font-weight:800}
+  .sub{color:var(--secondary);margin:0 0 22px;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;background:var(--card);transition:background .15s ease,border-color .15s ease,transform .15s ease}
+  .card:hover{background:var(--hover);transform:translateY(-2px)}
+  .card h3{margin:0 0 4px;font-size:19px}
+  .card .cat{color:var(--muted);font-size:12.5px;margin-bottom:10px;font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:12px;width:fit-content;font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+  .badge.live{background:rgba(34,197,94,.14);color:var(--good-ink)}
+  .badge.ready{background:rgba(108,71,255,.16);color:var(--accent2)}
+  .badge.gated{background:rgba(245,158,11,.14);color:var(--warn-ink);margin:0 0 0 6px;vertical-align:2px}
+  .card dl{margin:0 0 16px;font-size:14px;color:var(--secondary)}
+  .card dl div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #26262c}
+  .card dl div:last-child{border-bottom:none}
+  .card dl dt{margin:0}.card dl dd{margin:0;color:var(--ink);font-weight:600;text-align:right}
+  .card button{margin-top:auto}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--secondary);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:"Geist Mono",monospace}
+  .chip:hover{color:var(--ink);border-color:var(--accent2)}
+  .chip.sel{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .warnline{color:var(--warn-ink);font-weight:600}
+  .panel{border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-top:18px;background:var(--raised)}
+  .panel h3{margin-top:0}
+  .optgroup{margin:18px 0}
+  .optgroup .label{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;font-family:"Geist Mono",monospace}
+  .group-label{font-weight:700;font-size:14.5px;margin:14px 0 6px}
+  .group-label:first-child{margin-top:0}
+  .opts{display:flex;flex-wrap:wrap;gap:10px}
+  .opt{border:1px solid var(--line);border-radius:10px;padding:11px 15px;cursor:pointer;font-size:15px;background:var(--card);max-width:330px;font:inherit;color:inherit;text-align:left}
+  .opt small{display:block;color:var(--secondary);font-size:12.5px}
+  .opt:hover{border-color:var(--accent2);background:var(--hover)}
+  .opt:focus-visible,.chip:focus-visible,.cta:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .opt.sel{border-color:var(--accent);background:rgba(108,71,255,.13);box-shadow:0 0 0 1px var(--accent), 0 0 16px rgba(108,71,255,.18)}
+  .keyrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .keyrow input{flex:1;min-width:210px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#050505;color:var(--ink);font:inherit}
+  .keyrow input::placeholder{color:var(--muted)}
+  .keyrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  #jobPanel{display:none}
+  .jobbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}
+  .jobbox ol{margin:8px 0 0 18px;padding:0}
+  .jobbox li{margin:5px 0}
+  code{background:#1b1b20;padding:1px 6px;border-radius:6px;font-size:13.5px;font-family:"Geist Mono",monospace;color:#d8ccff}
+  .oneline{background:#050505;color:#c9f2d4;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;overflow-x:auto;white-space:nowrap;margin:10px 0;font-family:"Geist Mono",monospace}
+  .count{text-align:center;padding:10px 0 2px}
+  .count .t{font-size:46px;font-weight:700;letter-spacing:0;font-family:"Silkscreen",monospace;color:var(--ink)}
+  .count .cap{color:var(--muted);font-size:13px;font-family:"Geist Mono",monospace}
+  .bar{height:8px;background:#1b1b20;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;box-shadow:0 0 12px rgba(108,71,255,.6)}
+  textarea.handoff{width:100%;min-height:170px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;font-family:"Geist Mono",monospace;background:#050505;color:var(--ink)}
+  .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .scorebox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center}
+  .scorebox .big{font-size:42px;font-weight:700;font-family:"Silkscreen",monospace;letter-spacing:0}
+  .scorebox .cap{color:var(--muted);font-size:13px;font-family:"Geist Mono",monospace}
+  .samples{margin-top:16px}
+  .sample{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--card)}
+  .sample h4{margin:0 0 8px;font-size:14px}
+  .sample pre{background:#050505;color:#d4d4d8;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:12.5px;margin:6px 0;white-space:pre-wrap;font-family:"Geist Mono",monospace}
+  .sample .who{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-family:"Geist Mono",monospace}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .note{font-size:13.5px;color:var(--secondary)}
+  footer{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 10px;color:var(--muted);font-size:13.5px}
+  @media (max-width:820px){.grid,.how,.cols,.report-grid{grid-template-columns:1fr}.hero h1{font-size:32px}.hero{padding:14px 0 16px}.hero p{font-size:16.5px}.how{margin:22px 0 4px}}
+
+  .fstep{animation:stepIn .28s ease}
+  @keyframes stepIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .stepnav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .stepnav .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .stepbtns{display:flex;gap:10px;margin-top:20px}
+  .stepbtns .spacer{flex:1}
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  .rv.in{opacity:1;transform:none}
+  .hero{position:relative;overflow:hidden}
+  .hero-glow{position:absolute;left:50%;top:-140px;width:720px;height:420px;margin-left:-360px;background:radial-gradient(closest-side, rgba(108,71,255,.28), transparent 70%);pointer-events:none;will-change:transform}
+  .hero > *:not(.hero-glow):not(.orb){position:relative}
+  h2.section{scroll-margin-top:84px}
+  @media (prefers-reduced-motion: reduce){.rv{opacity:1;transform:none;transition:none}.fstep{animation:none}}
+
+  html,body{height:100%}
+  body{overflow:hidden}
+  .shell{display:flex;height:100vh;height:100dvh}
+  #sidebar{width:238px;flex:0 0 238px;background:#050506;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;z-index:20}
+  #sidebar .logo{margin:2px 8px 18px}
+  .vnav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--secondary);font:inherit;font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .vnav:hover{background:var(--hover);color:var(--ink)}
+  .vnav.sel{background:rgba(108,71,255,.15);border-color:rgba(108,71,255,.45);color:#fff;box-shadow:0 0 14px rgba(108,71,255,.18)}
+  .vnav .vcount{margin-left:auto;font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted)}
+  .vnav.sel .vcount{color:var(--accent2)}
+  .sidefoot{margin-top:auto;padding:12px 10px 2px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;font-family:"Geist Mono",monospace;line-height:1.7}
+  .sidefoot b{color:var(--accent2)}
+  #content{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth}
+  #content main{max-width:1060px;margin:0 auto;padding:0 28px 70px}
+  .view{display:none}
+  .view.active{display:block;animation:stepIn .32s ease}
+  .ticker{position:sticky;top:0;z-index:15;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow:hidden;padding:7px 0}
+  .ticker-track{display:inline-block;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:12px;color:var(--muted);animation:tickmove 46s linear infinite;will-change:transform}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  @keyframes tickmove{to{transform:translateX(-50%)}}
+  .orb{position:absolute;border-radius:50%;filter:blur(64px);pointer-events:none;z-index:0}
+  .orb1{width:340px;height:340px;background:rgba(108,71,255,.32);top:-130px;left:6%}
+  .orb2{width:250px;height:250px;background:rgba(34,197,94,.13);bottom:-150px;right:5%}
+  .drift1{animation:drift1 13s ease-in-out infinite alternate}
+  .drift2{animation:drift2 17s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate(70px,34px) scale(1.14)}}
+  @keyframes drift2{to{transform:translate(-56px,-26px) scale(1.1)}}
+  .hero h1 em{background:linear-gradient(90deg,#8b6cff,#d3c6ff,#8b6cff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5.5s linear infinite}
+  @keyframes shimmer{to{background-position:200% 0}}
+  .card:hover{border-color:#3a3a44;box-shadow:0 10px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(108,71,255,.12)}
+  @media (max-width:820px){
+    .shell{flex-direction:column}
+    #sidebar{width:auto;flex:0 0 auto;flex-direction:row;align-items:center;padding:10px 12px;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}
+    #sidebar .logo{margin:0 10px 0 2px;white-space:nowrap}
+    .vnav{width:auto;white-space:nowrap;padding:8px 11px}
+    .vnav .vcount{display:none}
+    .sidefoot{display:none}
+    #content main{padding:0 16px 60px}
+  }
+  @media (prefers-reduced-motion: reduce){.ticker-track,.drift1,.drift2,.hero h1 em{animation:none}}
+  .mixbar{border:1px solid #6c47ff;border-radius:10px;padding:14px 16px;margin:14px 0;background:#0a0a0a}
+  .card.inmix{border-color:#6c47ff;box-shadow:0 0 0 1px #6c47ff}
+  .estbox{border:1px solid var(--line,#232329);border-radius:10px;padding:12px 14px;background:#0a0a0a}
+  .estbox .t{font-family:"Silkscreen",monospace;font-size:22px;color:#ededef}
+  .opt.off{opacity:.38;pointer-events:none}
+  .jobrow{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;background:var(--card)}
+  .jobrow .jhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .jobrow .jname{font-weight:700;font-size:16px}
+  .stbadge{font-family:"Geist Mono",monospace;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--secondary)}
+  .stbadge.passed{color:#22c55e;border-color:#22c55e}
+  .stbadge.failed-final,.stbadge.cancelled{color:#e5484d;border-color:#e5484d}
+  .stbadge.running,.stbadge.dispatching,.stbadge.grading,.stbadge.retrying,.stbadge.ready{color:var(--accent2);border-color:var(--accent)}
+  .logbox{max-height:360px;overflow:auto;font-family:"Geist Mono",monospace;font-size:12px;line-height:1.75}
+  .logbox .lt{color:var(--muted)}
+  .jbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .jbtns .cta{padding:8px 14px;font-size:13.5px}
+  .prog{height:8px;border-radius:99px;background:#1a1a20;overflow:hidden;margin-top:8px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0%}
+  .notifitem{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .notifitem.unread{border-color:var(--accent)}
+  .ubadge{background:#e5484d;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-family:"Geist Mono",monospace}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:6px}
+  .fgrid .fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+  .fgrid input,.fgrid select,.fgrid textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;background:#050505;color:var(--ink);font:inherit;box-sizing:border-box}
+  .packchecks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  textarea.gentpl{width:100%;min-height:130px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-family:"Geist Mono",monospace;background:#050505;color:var(--ink);box-sizing:border-box}
+  .histrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card);flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside id="sidebar">
+  <div class="logo"><span class="mark">M</span>Model<span class="fac">Factory</span></div>
+  <button type="button" class="vnav sel" data-view="catalog" aria-pressed="true">Catalog <span class="vcount">21 packs</span></button>
+  <button type="button" class="vnav" data-view="create" aria-pressed="false">Create</button>
+  <button type="button" class="vnav" data-view="report" aria-pressed="false">Report</button>
+  <button type="button" class="vnav" data-view="connect" aria-pressed="false">Your compute</button>
+  <button type="button" class="vnav" data-view="jobs" aria-pressed="false">Job Center <span class="vcount" id="jobCount"></span></button>
+  <button type="button" class="vnav" data-view="alerts" aria-pressed="false">Notifications <span class="vcount" id="bellCount"></span></button>
+  <div class="sidefoot">HALO COMPETITION<br>Submissions close<br><b>Dec 10, 2026</b></div>
+</aside>
+<div id="content">
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+<main>
+  <div class="view active" data-view="catalog">
+  <section class="hero">
+    <div class="hero-glow" id="heroGlow"></div>
+    <div class="orb orb1 drift1"></div>
+    <div class="orb orb2 drift2"></div>
+    <h1>Specialized AI models.<br><em>Just clicks, no code.</em></h1>
+    <p>Pick a specialty pack. Pick a starting model that fits your machine. Click create — the training starts from this page, runs on cloud GPUs, and comes back with a report that proves it got better.</p>
+    <a class="cta" href="#catalog" id="browseBtn">Browse the packs</a>
+    <div class="how">
+      <div class="step"><div class="n">Step 1</div><h3>Choose a specialty</h3><p>Pre-made training packs — ours, plus the best open datasets from Hugging Face, each with its license printed on the card.</p></div>
+      <div class="step"><div class="n">Step 2</div><h3>Tell us your machine</h3><p>Your finished model runs on your computer, so the menu only shows models it can actually handle — from an old laptop to a wall of Mac minis.</p></div>
+      <div class="step"><div class="n">Step 3</div><h3>Click create</h3><p>Paste your Kaggle key once. A notebook appears in your Kaggle, the countdown starts here, and your model trains. No code cells, no error walls.</p></div>
+    </div>
+  </section>
+
+  <h2 class="section" id="catalog">Specialty packs</h2>
+  <p class="sub">A pack is a verified training set plus a held-out test the model never trains on. The test is what makes the report honest. Packs sourced from Hugging Face keep their own licenses — printed on every card. Packs mix: add several to one run — multiples of the same kind to go deep, or different kinds blended to go broad. <span id="packCount"></span></p>
+  <div class="chips" id="packChips" role="group" aria-label="Filter packs by kind"></div>
+  <div id="mixBar" class="mixbar"></div>
+  <div class="grid" id="packGrid"></div>
+  </div>
+
+  <div class="view" data-view="create">
+
+  <h2 class="section" id="create">Create your model</h2>
+  <p class="sub">Start with your machine — it decides which models make sense. Everything after that is one click each.</p>
+  <div class="panel" id="createPanel">
+    <h3 id="chosenPack">Pack: Python Debugging</h3>
+    <div class="stepnav" role="group" aria-label="Create steps">
+      <button type="button" class="chip" data-goto="1" aria-pressed="true">1 · Machine</button>
+      <button type="button" class="chip" data-goto="2" aria-pressed="false">2 · Model</button>
+      <button type="button" class="chip" data-goto="3" aria-pressed="false">3 · Training</button>
+      <button type="button" class="chip" data-goto="4" aria-pressed="false">4 · Launch</button>
+    </div>
+    <div class="fstep" data-step="1">
+    <div class="optgroup">
+      <div class="label">What machine will run the finished model?</div>
+      <div class="opts" id="hwOpts"></div>
+      <p class="note" id="hwNote" style="margin-top:8px"></p>
+    </div>
+    <div class="stepbtns"><span class="spacer"></span><button type="button" class="cta" data-next>Next: model</button></div>
+    </div>
+    <div class="fstep" data-step="2" style="display:none">
+    <div class="optgroup">
+      <div class="label">Starting model</div>
+      <div id="modelOpts"></div>
+      <p class="note warnline" id="gatedWarn" style="display:none;margin-top:8px"></p>
+    </div>
+    <div class="stepbtns"><button type="button" class="cta secondary" data-prev>Back</button><span class="spacer"></span><button type="button" class="cta" data-next>Next: training</button></div>
+    </div>
+    <div class="fstep" data-step="3" style="display:none">
+    <div class="optgroup">
+      <div class="label">Kind of training</div>
+      <div class="opts" id="methodOpts"></div>
+      <p class="note" id="methodNote" style="margin-top:8px"></p>
+    </div>
+    <div class="optgroup">
+      <div class="label">Precision / quantization</div>
+      <div class="opts" id="quantOpts"></div>
+    </div>
+    <div class="optgroup">
+      <div class="label">How much training</div>
+      <div class="opts" id="amountOpts"></div>
+    </div>
+    <div class="optgroup">
+      <div class="label">Estimated time</div>
+      <div class="estbox" id="estBox"></div>
+    </div>
+    <div class="stepbtns"><button type="button" class="cta secondary" data-prev>Back</button><span class="spacer"></span><button type="button" class="cta" data-next>Next: launch</button></div>
+    </div>
+    <div class="fstep" data-step="4" style="display:none">
+    <div class="optgroup">
+      <div class="label">Where it trains</div>
+      <div class="opts" id="computeOpts"></div>
+    </div>
+    <div class="optgroup" id="kaggleBox">
+      <div class="label">Your Kaggle — paste once, the site launches it</div>
+      <div class="keyrow">
+        <input id="kgUser" placeholder="Kaggle username" autocomplete="off" aria-label="Kaggle username">
+        <input id="kgKey" placeholder="Kaggle API key" type="password" autocomplete="off" aria-label="Kaggle API key">
+      </div>
+      <p class="note">Get the key in 20 seconds: Kaggle → your avatar → Settings → API → <em>Create New Token</em>. The key is kept only in this browser on this device, and is sent only to Kaggle — never to us. With it, this page creates the notebook in your account and starts the run itself.</p>
+    </div>
+    <div class="optgroup" id="hfLayer">
+      <div class="label">Hugging Face — unlock gated models</div>
+      <p class="note" style="margin-bottom:8px">Some of the best starting models — Llama, Gemma — are <strong>gated</strong>: Hugging Face only lets them download for signed-in accounts that accepted the model's license. Paste a free HF token here and the training job can fetch them. Get one at huggingface.co → Settings → Access Tokens → New token (read access is enough). Same rule as every key on this page: kept only in this browser, written only into your own notebook.</p>
+      <div class="keyrow">
+        <input id="hfToken" placeholder="Hugging Face token (hf_…)" type="password" autocomplete="off" aria-label="Hugging Face token">
+        <button class="cta secondary" id="hfCheck" type="button">Check token</button>
+      </div>
+      <p class="note" id="hfStatus" style="margin-top:8px"></p>
+    </div>
+    <div class="optgroup" id="wcLayer">
+      <div class="label">White Circle — policy grading (optional)</div>
+      <p class="note" style="margin-bottom:8px">White Circle hosts the Halo Competition. Paste your White Circle API key and environment id and the training job sends its held-out replies to White Circle for a policy grade — insecure code, hard-coded secrets, refusals, repetition — printed in the report next to the accuracy scores. Both values live in your White Circle dashboard. Same rule as every key on this page: kept only in this browser, written only into your own notebook.</p>
+      <div class="keyrow">
+        <input id="wcKey" placeholder="White Circle API key (wc-…)" type="password" autocomplete="off" aria-label="White Circle API key">
+        <input id="wcEnv" placeholder="White Circle environment id" autocomplete="off" aria-label="White Circle environment id">
+      </div>
+    </div>
+    <div class="stepbtns"><button type="button" class="cta secondary" data-prev>Back</button></div>
+    <button class="cta" id="buildBtn" style="margin-top:16px">Create my model</button>
+    <div id="jobPanel"></div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="view" data-view="report">
+  <h2 class="section" id="report">The report</h2>
+  <p class="sub">Every finished model ships with one. Same test, before and after, run in the same job.</p>
+  <div class="panel" id="reportPanel">
+    <div id="reportBody"><p class="note">Loading the flagship report…</p></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3 style="margin-top:0">Cell report — CellGemma × KRAS G12D pancreatic cancer</h3>
+    <p class="note">Base model: <strong>google/cellgemma-e4b</strong> · Pack: <strong>1,070 PANC-1 examples</strong> built from the public Tahoe-100M dataset · Trained with <strong>Halo's own SFT trainer</strong> (LoRA r64, 3 epochs, seed 20261206) on a Modal H100 · Test: <strong>201 held-out drug responses</strong> (57 drugs the training never saw), scored as Pearson Δ on the top-50 changed genes against the measured biology, 3 runs per side · Training time: <strong>28 minutes</strong> of trainer time.</p>
+    <div class="report-grid">
+      <div class="scorebox"><div class="big">0.019</div><div class="cap">Base CellGemma, before training</div></div>
+      <div class="scorebox"><div class="big">0.186</div><div class="cap">Specialized model, after training</div></div>
+    </div>
+    <p class="note">A mean-shift baseline — just predicting the average drug response — scores 0.055 on the same test, so the specialized model beats both the base model and the trivial predictor. The honest edge: on a second KRAS G12D pancreatic line, AsPC-1, which was never trained on, there is <strong>no transfer</strong> (base −0.051, specialized −0.056, baseline 0.078). This is a one-line specialist, not a general pancreatic model. An earlier scoring against the first, shallower harvest had the first adapter at 0.018 → 0.201; the governing scoring uses the deeper harvest, under which that adapter scores 0.171 and this pooled adapter 0.186. One more caveat that travels with the numbers: our targets rank raw measured change while CellGemma was trained to rank change after removing the average, so these scores are not comparable to CellGemma's published 0.56. Full numbers: <strong>data/cellgemma-panc1/report.json</strong> on this site.</p>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3 style="margin-top:0">Report history</h3>
+    <p class="note">Every finished Job Center run files its report here — pass or fail, with the adapter link when the backend exposes one. <a href="#" id="importFlagship">Import the flagship report</a> into the history.</p>
+    <div id="reportHistory"><p class="note">No filed reports yet.</p></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3 style="margin-top:0">Policy-checked by White Circle</h3>
+    <p class="note">Accuracy is only half of a report. A run can also send its held-out replies to <strong>White Circle</strong> — the Halo Competition host — whose API checks them against a policy environment: insecure code patterns, hard-coded secrets, unwarranted refusals, degenerate repetition. The grade appears above, before and after training, next to the accuracy scores, so a model that got more accurate but less careful would show it. Turn it on in the Create step with your White Circle key and environment id.</p>
+  </div>
+
+  </div>
+
+  <div class="view" data-view="connect">
+  <h2 class="section" id="connect">Bring your own compute</h2>
+  <p class="sub">Training is the expensive part, so it runs on accounts you already have. We bring the packs and the pipeline; you bring the GPUs.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Your Kaggle</h3>
+      <div class="cat">Free GPU hours, no bill</div>
+      <p class="note">Kaggle gives every account free GPU time every week. Paste your API key in the create flow and this page launches the run for you — a notebook appears in your account and trains on your free hours. Prefer no key? The same job is a single one-line paste, or a generated notebook you import yourself.</p>
+    </div>
+    <div class="card">
+      <h3>Your Modal</h3>
+      <div class="cat">Your workspace, your bill, no queue</div>
+      <p class="note">Prefer speed? The same job bundle runs on Modal under your own account. Hosted runs — where we train it for you — use our Modal account instead.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px">Your keys stay yours: account tokens are used only to run your own jobs, are never displayed back, and can be removed at any time. A platform that holds people's cloud keys lives or dies on that sentence being true.</p>
+
+  <footer>
+    Model Factory — a Halo Competition build, December 2026. Demo build: the Python Debugging flagship runs end-to-end today; Hugging Face packs load directly in the training job. Nothing on this page trains on your device. Hardware-fit guidance referenced from <a href="https://canirun.ai" target="_blank" rel="noopener">CanIRun.ai</a>. ChatGPT itself is closed and cannot be fine-tuned by anyone — the ChatGPT-class starters above are OpenAI's open-weight gpt-oss models. Web search by <a href="https://linkup.so" target="_blank" rel="noopener">Linkup</a>.
+  </footer>
+  </div>
+  <div class="view" data-view="jobs">
+  <h2 class="section" id="jobs">Job Center — the factory runs itself</h2>
+  <p class="sub">Queue training jobs, walk away. The runner dispatches up to two at a time, grades every finished run against a written pass gate, retries a failed run with exactly one change, and notifies you when an adapter passes. Everything below lives in this browser only — close the tab and polling pauses; reopen it and the runner reconciles each job against its backend before resuming.</p>
+
+  <div class="panel">
+    <h3 style="margin-top:0">Shared credentials</h3>
+    <p class="note">One set for the whole queue. Kept only in this browser, never written into any file this site serves — each value travels only into your own job notebooks and packages, exactly like the Create flow.</p>
+    <div class="fgrid">
+      <div class="fld"><label for="jcKgUser">Kaggle username</label><input id="jcKgUser" autocomplete="off"></div>
+      <div class="fld"><label for="jcKgKey">Kaggle API key</label><input id="jcKgKey" type="password" autocomplete="off"></div>
+      <div class="fld"><label for="jcHfToken">Hugging Face token</label><input id="jcHfToken" type="password" autocomplete="off"></div>
+      <div class="fld"><label for="jcWcKey">White Circle API key</label><input id="jcWcKey" type="password" autocomplete="off"></div>
+      <div class="fld"><label for="jcWcEnv">White Circle environment id</label><input id="jcWcEnv" autocomplete="off"></div>
+      <div class="fld"><label for="jcModalToken">Modal token (your records only — packages run under your own Modal login)</label><input id="jcModalToken" type="password" autocomplete="off"></div>
+      <div class="fld"><label for="jcLinkupKey">Linkup API key (web-search grounding for synthetic data)</label><input id="jcLinkupKey" type="password" autocomplete="off"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">Queue</h3>
+    <p class="note" id="queueSummary">No jobs queued.</p>
+    <div class="jbtns">
+      <button type="button" class="cta" id="addFromCreate">Add job from Create selections</button>
+      <button type="button" class="cta secondary" id="addBlank">Add a blank job</button>
+      <button type="button" class="cta secondary" id="stopAll">Stop all</button>
+    </div>
+    <div id="jobFormWrap"></div>
+    <div id="jobList"></div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">Make your own pack — synthetic data</h3>
+    <p class="note">Generate training rows with your own API key. The browser calls the provider directly; the key is kept only in this browser and sent only to that provider. Rows pass a quality gate here (schema, dedupe, near-duplicates, length sanity) before they can become a pack. Code packs are <strong>not</strong> execution-checked in the browser — that happens inside the training run, where the held-out test executes the code. A generated pack is stored in this browser and appears in the catalog like any other pack.</p>
+    <div class="fgrid">
+      <div class="fld"><label for="synProvider">Provider</label>
+        <select id="synProvider">
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">Custom (OpenAI-compatible)</option>
+        </select></div>
+      <div class="fld" id="synBaseWrap" style="display:none"><label for="synBase">Custom base URL</label><input id="synBase" placeholder="https://your-endpoint.example/v1" autocomplete="off"></div>
+      <div class="fld"><label for="synKey">API key</label><input id="synKey" type="password" autocomplete="off"></div>
+      <div class="fld"><label for="synModel">Model name</label><input id="synModel" placeholder="e.g. gpt-4o-mini" autocomplete="off"></div>
+      <div class="fld"><label for="synKind">Pack kind</label>
+        <select id="synKind">
+          <option value="debugging">Debugging (buggy / fixed / tests)</option>
+          <option value="instruction">Instruction</option>
+          <option value="chat">Chat</option>
+          <option value="qa">Question answering</option>
+          <option value="classification">Classification</option>
+          <option value="summarization">Summarization</option>
+          <option value="generic">Generic prompt / completion</option>
+        </select></div>
+      <div class="fld"><label for="synCount">Rows (max 2,000)</label><input id="synCount" type="number" min="10" max="2000" step="10" value="200"></div>
+      <div class="fld"><label for="synName">Pack name</label><input id="synName" placeholder="My specialty pack" autocomplete="off"></div>
+    </div>
+        <div style="margin-top:12px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="synGround"> Ground with web search (Linkup) — searches your specialty first and feeds the top results into the generation prompt</label><p class="note" style="margin-top:6px">Uses the Linkup key saved under Shared credentials above; results go only to api.linkup.so. Web search by Linkup.</p></div>
+    <div style="margin-top:12px"><label for="synSpec" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em">Specialty — what should the rows teach?</label>
+    <input id="synSpec" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;background:#050505;color:var(--ink);font:inherit;box-sizing:border-box" placeholder="e.g. fixing timezone bugs in Python datetime code" autocomplete="off"></div>
+    <div style="margin-top:12px"><label for="synTemplate" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em">Generation prompt template</label>
+    <textarea class="gentpl" id="synTemplate"></textarea></div>
+    <div class="jbtns">
+      <button type="button" class="cta" id="synGo">Generate rows</button>
+      <button type="button" class="cta secondary" id="synCancel" style="display:none">Cancel generation</button>
+    </div>
+    <div class="prog" id="synProgWrap" style="display:none"><i id="synProg"></i></div>
+    <p class="note" id="synStatus" style="margin-top:8px"></p>
+    <div id="synGate"></div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">Autopilot Log</h3>
+    <p class="note">Every dispatch, grade, gate decision, retry change, and notification the runner makes on its own — timestamped. This log is the autonomy evidence.</p>
+    <div class="logbox" id="logList"><p class="note">Nothing logged yet.</p></div>
+    <div class="jbtns">
+      <button type="button" class="cta secondary" id="logExport">Export log as JSON</button>
+      <button type="button" class="cta secondary" id="logClear">Clear log</button>
+    </div>
+  </div>
+  </div>
+
+  <div class="view" data-view="alerts">
+  <h2 class="section" id="alerts">Notifications</h2>
+  <p class="sub">The runner speaks up when it matters: an adapter passed, a job failed for good, a retry started, the queue drained.</p>
+  <div class="panel">
+    <div class="jbtns" style="margin-top:0">
+      <button type="button" class="cta" id="notifEnable">Enable browser notifications</button>
+      <button type="button" class="cta secondary" id="notifRead">Mark all read</button>
+    </div>
+    <p class="note" id="notifPerm" style="margin-top:8px"></p>
+    <div class="fgrid" style="margin-top:14px">
+      <div class="fld"><label for="whUrl">Webhook URL (optional, off by default)</label><input id="whUrl" placeholder="https://your-endpoint.example/hook" autocomplete="off"></div>
+      <div class="fld"><label for="whOn">Webhook</label>
+        <select id="whOn"><option value="off">Off</option><option value="on">On — POST every event as JSON</option></select></div>
+    </div>
+    <div id="notifList" style="margin-top:14px"></div>
+  </div>
+  </div>
+</main>
+</div>
+</div>
+<script>
+const PACKS = [
+  {id:"python-debugging", name:"Python Debugging", cat:"Coding", status:"live", statusLabel:"Live — trains today",
+   source:"Built by us", size:800, examples:"800 examples", evalSize:"40 held-out tests",
+   license:"Original, generated — free to use", scorer:"Execution — fixes are run against unit tests",
+   blurb:"Finds and fixes the twelve classic Python bugs: off-by-one, mutable defaults, missing returns, and friends."},
+  {id:"python-debugging-hard", name:"Python Debugging (Hard)", cat:"Coding", status:"live", statusLabel:"Live — trains today",
+   source:"Built by us", size:800, examples:"800 examples", evalSize:"120 held-out tests",
+   license:"Original, generated — free to use", scorer:"Execution — fixes are run against unit tests",
+   blurb:"The hard edition of the flagship pack: tougher debugging problems and a bigger held-out test (120 problems), built to give the training loop real headroom to climb."},
+  {id:"sql-generation", name:"SQL Generation", cat:"Data", status:"live", statusLabel:"Live — trains today",
+   source:"Built by us", size:240, examples:"240 examples", evalSize:"40 held-out tests",
+   license:"Original, generated — free to use", scorer:"Reference match on held-out questions",
+   blurb:"Turns plain-English questions into correct SQL over a small business schema."},
+  {id:"fire-emergency", name:"Fire & Emergency Watch", cat:"Safety", status:"live", statusLabel:"Live — trains today",
+   source:"Built by us", size:240, examples:"240 examples", evalSize:"40 held-out tests",
+   license:"Original, generated — free to use", scorer:"Reference match on the verdict line",
+   blurb:"Teaches the difference between a real emergency and a look-alike in text reports — wildfire vs controlled burn, house fire vs chimney smoke, flood vs fog. The Vigiles problem, as a pack."},
+  {id:"hf-sql-create-context", name:"Text-to-SQL — Real Data", cat:"Data", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"b-mc2/sql-create-context", size:78577, examples:"78,577 examples", evalSize:"40 held out per run",
+   license:"CC BY 4.0 — b-mc2/sql-create-context", scorer:"Reference match on held-out questions",
+   blurb:"The real text-to-SQL corpus built from WikiSQL and Spider: a schema, a question, the correct query."},
+  {id:"hf-magicoder", name:"Code Instruct", cat:"Coding", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"ise-uiuc/Magicoder-OSS-Instruct-75K", size:75000, examples:"75,000 examples", evalSize:"40 held out per run",
+   license:"MIT — ise-uiuc/Magicoder-OSS-Instruct-75K", scorer:"Reference match on held-out problems",
+   blurb:"75K programming problems with worked solutions, generated from real open-source code (OSS-Instruct)."},
+  {id:"hf-codealpaca", name:"Code Assistant", cat:"Coding", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"sahil2801/CodeAlpaca-20k", size:20000, examples:"20,000 examples", evalSize:"40 held out per run",
+   license:"CC BY 4.0 — sahil2801/CodeAlpaca-20k", scorer:"Reference match on held-out instructions",
+   blurb:"Everyday coding help: write this function, explain this error, convert this snippet."},
+  {id:"hf-bitext-support", name:"Customer Support", cat:"Business", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"bitext/Bitext-customer-support-llm-chatbot-training-dataset", size:26872, examples:"26,872 examples", evalSize:"40 held out per run",
+   license:"CDLA-Sharing-1.0 — Bitext (share-alike)", scorer:"Reference match on held-out tickets",
+   blurb:"26,872 support conversations across 27 intents — orders, refunds, tracking, account help. The pack our catalog was missing, now real."},
+  {id:"hf-numinamath", name:"Math Reasoning", cat:"Reasoning", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"project-numina/NuminaMath-CoT", size:860000, examples:"~860,000 problems", evalSize:"40 held out per run",
+   license:"Apache-2.0 — project-numina/NuminaMath-CoT", scorer:"Reference match on held-out problems",
+   blurb:"Competition-style math with step-by-step worked solutions, from the Numina project."},
+  {id:"hf-xlam", name:"Function Calling", cat:"Agents", status:"ready", statusLabel:"Pack ready", gated:true,
+   source:"Hugging Face", hf:"Salesforce/xlam-function-calling-60k", size:60000, examples:"60,000 examples", evalSize:"40 held out per run",
+   license:"CC BY 4.0 — Salesforce/xlam-function-calling-60k", scorer:"Reference match on held-out calls",
+   blurb:"Teaches a model to call tools: given a question and a tool list, produce the right call. Salesforce's xLAM corpus. Gated on Hugging Face — the run needs your HF token and the dataset terms accepted, or it stops at the download."},
+  {id:"hf-ultrachat", name:"General Chat", cat:"Chat", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"HuggingFaceH4/ultrachat_200k", size:200000, examples:"~200,000 conversations", evalSize:"40 held out per run",
+   license:"MIT — HuggingFaceH4/ultrachat_200k", scorer:"Reference match on held-out conversations",
+   blurb:"Broad, high-quality multi-turn chat. The generalist pack — improves manners and instruction-following across the board."},
+  {id:"hf-pubmedqa", name:"Biomedical Research — PubMedQA", cat:"Science", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"qiaojin/PubMedQA", hfConfig:"pqa_artificial", size:211269, examples:"211,269 examples", evalSize:"40 held out per run",
+   license:"MIT — qiaojin/PubMedQA", scorer:"Reference match on held-out questions",
+   blurb:"Real research questions from PubMed — cancer treatments, drug outcomes, trial results — each with its study abstract. The model learns to answer from the evidence in front of it and conclude yes, no, or maybe."},
+  {id:"hf-medqa", name:"Medical Exam — MedQA", cat:"Science", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"GBaker/MedQA-USMLE-4-options", size:10178, examples:"10,178 questions", evalSize:"40 held out per run",
+   license:"CC BY 4.0 — GBaker/MedQA-USMLE-4-options", scorer:"Reference match on held-out questions",
+   blurb:"USMLE-style clinical questions with four options each: a patient, a presentation, one right answer. Board-exam medicine, taught properly."},
+  {id:"hf-camel-biology", name:"Cells & Biology — CAMEL", cat:"Science", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"camel-ai/biology", size:20000, examples:"20,000 Q&A pairs", evalSize:"40 held out per run",
+   license:"CC BY-NC 4.0 — camel-ai/biology (research only)", scorer:"Reference match on held-out questions",
+   blurb:"20,000 biology questions and worked answers — cells, genetics, ecology, neurobiology. Synthetic data (GPT-4-written, may contain errors), and the license is research-only; both facts stay on the card."},
+  {id:"hf-magicoder-evol", name:"Code Instruct Evolved", cat:"Coding", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"ise-uiuc/Magicoder-Evol-Instruct-110K", size:111183, examples:"111,183 examples", evalSize:"40 held out per run",
+   license:"Apache-2.0 — ise-uiuc/Magicoder-Evol-Instruct-110K", scorer:"Reference match on held-out problems",
+   blurb:"Evolved coding problems with full solutions — the bigger sibling of the Magicoder pack."},
+  {id:"hf-openhermes", name:"General Chat — OpenHermes", cat:"Chat", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"teknium/OpenHermes-2.5", size:1001551, examples:"1,001,551 examples", evalSize:"40 held out per run",
+   license:"Mixed sources — see the dataset card", scorer:"Reference match on held-out prompts",
+   blurb:"A million general instruction and chat examples gathered from many sources — the broad all-rounder."},
+  {id:"hf-gsm8k", name:"Grade-School Math — GSM8K", cat:"Reasoning", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"openai/gsm8k", hfConfig:"main", size:7473, examples:"7,473 examples", evalSize:"40 held out per run",
+   license:"MIT — openai/gsm8k", scorer:"Reference match on held-out problems",
+   blurb:"Math word problems with worked, step-by-step solutions — a small set, very clean."},
+  {id:"hf-sciq", name:"Science Questions — SciQ", cat:"Science", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"allenai/sciq", size:11679, examples:"11,679 examples", evalSize:"40 held out per run",
+   license:"CC BY-NC 3.0 (research only) — allenai/sciq", scorer:"Reference match on held-out questions",
+   blurb:"Crowd-written science questions with the evidence passage attached, so the model learns to answer from the text."},
+  {id:"hf-arc", name:"Science Exam — AI2 ARC", cat:"Science", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"allenai/ai2_arc", hfConfig:"ARC-Easy", size:2251, examples:"2,251 examples", evalSize:"40 held out per run",
+   license:"CC BY-SA 4.0 — allenai/ai2_arc", scorer:"Reference match on held-out questions",
+   blurb:"Grade-school science exam questions, multiple choice with the correct answer."},
+  {id:"hf-aya", name:"Multilingual Chat — Aya", cat:"Language", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"CohereLabs/aya_dataset", size:202362, examples:"202,362 examples", evalSize:"40 held out per run",
+   license:"Apache-2.0 — CohereLabs/aya_dataset", scorer:"Reference match on held-out prompts",
+   blurb:"Instruction examples in many languages, human-written and translated — for a model that answers in the user's language."},
+  {id:"hf-finance-sentiment", name:"Finance Sentiment", cat:"Business", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"zeroshot/twitter-financial-news-sentiment", size:9543, examples:"9,543 examples", evalSize:"40 held out per run",
+   license:"MIT — zeroshot/twitter-financial-news-sentiment", scorer:"Reference match on held-out posts",
+   blurb:"Financial news posts labeled Bearish, Bullish, or Neutral — teaches market sentiment reading."},
+  {id:"hf-halueval", name:"Fact Checking — HaluEval", cat:"Science", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"pminervini/HaluEval", hfConfig:"qa", size:10000, examples:"10,000 examples", evalSize:"40 held out per run",
+   license:"Apache-2.0 — pminervini/HaluEval", scorer:"Reference match on held-out questions",
+   blurb:"Questions paired with a correct answer and a plausible wrong one — teaches answering from the passage instead of making things up."},
+  {id:"hf-dolly", name:"Dolly Instructions", cat:"General", kind:"Instruction", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"databricks/databricks-dolly-15k", size:15011, examples:"15,011 examples", evalSize:"40 held out per run",
+   license:"CC BY-SA 3.0 — databricks/databricks-dolly-15k", scorer:"Reference match on held-out instructions",
+   blurb:"15K instructions written by Databricks employees — brainstorming, questions, classification, summaries. Human-written, no model output."},
+  {id:"hf-metamath", name:"MetaMath", cat:"Math", kind:"Math", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"meta-math/MetaMathQA", size:395000, examples:"395,000 examples", evalSize:"40 held out per run",
+   license:"MIT — meta-math/MetaMathQA", scorer:"Reference match on held-out problems",
+   blurb:"Math word problems bootstrapped from GSM8K and MATH — rephrased, reversed, and self-verified, each with a worked answer."},
+  {id:"hf-tulu3", name:"Tulu-3 Mixture", cat:"General", kind:"Instruction", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"allenai/tulu-3-sft-mixture", size:939344, examples:"939,344 examples", evalSize:"40 held out per run",
+   license:"ODC-BY — allenai/tulu-3-sft-mixture", scorer:"Reference match on held-out conversations",
+   blurb:"The Allen Institute's public mixture behind Tulu-3 — many instruction sources blended into one set. A mix that is itself a mix."},
+  {id:"hf-smoltalk", name:"SmolTalk", cat:"Chat", kind:"Chat", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"HuggingFaceTB/smoltalk", hfConfig:"all", size:1100000, examples:"1.1M conversations", evalSize:"40 held out per run",
+   license:"See dataset card — HuggingFaceTB/smoltalk", scorer:"Reference match on held-out conversations",
+   blurb:"Hugging Face's compact chat mixture, built for small models: everyday conversation, instructions, and reasoning in one set."},
+  {id:"hf-squad", name:"Reading Comprehension", cat:"Knowledge", kind:"Question answering", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"rajpurkar/squad", hfConfig:"plain_text", size:87599, examples:"87,599 examples", evalSize:"40 held out per run",
+   license:"CC BY-SA 4.0 — rajpurkar/squad", scorer:"Reference match on held-out questions",
+   blurb:"SQuAD: a passage and a question, and the answer must come from the passage. Teaches answering from given text, not from memory."},
+  {id:"hf-imdb", name:"Movie Review Sentiment", cat:"Text", kind:"Classification", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"stanfordnlp/imdb", hfConfig:"plain_text", size:25000, examples:"25,000 examples", evalSize:"40 held out per run",
+   license:"Research use — stanfordnlp/imdb", scorer:"Reference match on held-out reviews",
+   blurb:"25K IMDb reviews labeled Positive or Negative — the classic sentiment trainer."},
+  {id:"hf-dialogsum", name:"Dialogue Summaries", cat:"Text", kind:"Summarization", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"knkarthick/dialogsum", size:12460, examples:"12,460 examples", evalSize:"40 held out per run",
+   license:"CC BY-NC-SA 4.0 (research only) — knkarthick/dialogsum", scorer:"Reference match on held-out dialogues",
+   blurb:"Everyday dialogues — chats, calls, meetings — each with a human-written summary of what mattered."},
+  {id:"hf-openbookqa", name:"OpenBookQA", cat:"Science", kind:"Question answering", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"allenai/openbookqa", hfConfig:"main", size:4957, examples:"4,957 examples", evalSize:"40 held out per run",
+   license:"See dataset card — allenai/openbookqa", scorer:"Reference match on held-out questions",
+   blurb:"Elementary science exam questions designed to be answered with an open book of 1,326 core science facts."},
+  {id:"hf-openthoughts", name:"OpenThoughts Reasoning", cat:"Reasoning", kind:"Reasoning", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"open-thoughts/OpenThoughts-114k", size:114000, examples:"114,000 examples", evalSize:"40 held out per run",
+   license:"Apache-2.0 — open-thoughts/OpenThoughts-114k", scorer:"Reference match on held-out problems",
+   blurb:"Long chain-of-thought traces across math, code, and science — teaches a model to show its work before answering."},
+  {id:"hf-codefeedback", name:"Code Feedback", cat:"Coding", kind:"Code", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"m-a-p/CodeFeedback-Filtered-Instruction", size:156526, examples:"156,526 examples", evalSize:"40 held out per run",
+   license:"Apache-2.0 — m-a-p/CodeFeedback-Filtered-Instruction", scorer:"Reference match on held-out questions",
+   blurb:"Coding questions whose answers survived unit-test feedback filtering — a quality cut of several code corpora."},
+  {id:"hf-opus100", name:"Translation EN to FR", cat:"Language", kind:"Translation", status:"ready", statusLabel:"Pack ready",
+   source:"Hugging Face", hf:"Helsinki-NLP/opus-100", hfConfig:"en-fr", size:1000000, examples:"1,000,000 pairs", evalSize:"40 held out per run",
+   license:"See dataset card — Helsinki-NLP/opus-100", scorer:"Reference match on held-out sentences",
+   blurb:"A million English to French sentence pairs from the OPUS collection — the standard open translation corpus."}
+];
+const HW = [
+  {id:"old", name:"8 GB class — older laptop", note:"RTX 4060 territory, or an older Mac", maxB:9, quant:"4bit", fit:"CanIRun.ai: 8 GB fits 3B–9B chat models at Q4"},
+  {id:"modern", name:"16 GB class — modern laptop", note:"Apple M4, or a 16 GB GPU laptop", maxB:20, quant:"4bit", fit:"CanIRun.ai: 16 GB fits 20B–27B at Q4"},
+  {id:"gaming", name:"24 GB class — gaming PC / M Pro", note:"RTX 4090, M4 Pro", maxB:30, quant:"8bit", fit:"CanIRun.ai: 24 GB fits 30B dense models and mid-size MoE"},
+  {id:"workstation", name:"64 GB class — Mac mini / workstation", note:"M4 Max, a loaded Mac mini, a real workstation", maxB:70, quant:"bf16", fit:"CanIRun.ai: 32 GB+ opens the larger open MoE models"},
+  {id:"company", name:"Company iron — 500 GB+", note:"Stacked Mac minis or servers, 500–1000GB — bring the monster", maxB:999, quant:"bf16", fit:"Datacenter-class memory — every open model fits, at full precision"}
+];
+const MODEL_GROUPS = [
+  {label:"Small & fast — train anywhere, free Kaggle GPU included", models:[
+    {id:"Qwen/Qwen2.5-1.5B-Instruct", name:"Qwen2.5-1.5B Instruct", b:1.5, note:"Tiny and quick — a first run in minutes"},
+    {id:"Qwen/Qwen2.5-3B-Instruct", name:"Qwen2.5-3B Instruct", b:3, note:"Recommended — small, fast to train, strong start"},
+    {id:"HuggingFaceTB/SmolLM3-3B", name:"SmolLM3-3B", b:3, note:"Hugging Face's own small model"},
+    {id:"ibm-granite/granite-4.1-3b", name:"IBM Granite 4.1 3B", b:3, note:"IBM's compact enterprise model"},
+    {id:"meta-llama/Llama-3.2-3B-Instruct", name:"Llama-3.2-3B Instruct", b:3, gated:true, note:"Meta's small Llama — needs a free Hugging Face token (gated)"},
+    {id:"Qwen/Qwen2.5-0.5B-Instruct", name:"Qwen2.5-0.5B Instruct", b:0.5, note:"The fastest first run there is — minutes, start to finish"},
+    {id:"meta-llama/Llama-3.2-1B-Instruct", name:"Llama-3.2-1B Instruct", b:1, gated:true, note:"Meta's 1B — gated, needs a Hugging Face token"},
+    {id:"google/gemma-3-1b-it", name:"Gemma-3-1B IT", b:1, gated:true, note:"Google's smallest Gemma — gated, needs a Hugging Face token"},
+    {id:"microsoft/Phi-4-mini-instruct", name:"Phi-4 Mini Instruct", b:3.8, note:"Microsoft's Phi-4 mini — strong for its size"}
+  ]},
+  {label:"ChatGPT-class — OpenAI's open-weight models", models:[
+    {id:"openai/gpt-oss-20b", name:"gpt-oss-20b", b:20, note:"OpenAI's open-weight 20B — Modal recommended; Kaggle only in 4-bit"},
+    {id:"openai/gpt-oss-120b", name:"gpt-oss-120b", b:120, note:"The big one, 120B — Modal only, multi-GPU"}
+  ]},
+  {label:"Bigger general models — Kaggle in 4-bit, or Modal", models:[
+    {id:"Qwen/Qwen2.5-7B-Instruct", name:"Qwen2.5-7B Instruct", b:7, note:"A step up in quality"},
+    {id:"mistralai/Mistral-7B-Instruct-v0.3", name:"Mistral-7B Instruct v0.3", b:7, note:"Mistral's 7B"},
+    {id:"meta-llama/Llama-3.1-8B-Instruct", name:"Llama-3.1-8B Instruct", b:8, gated:true, note:"Meta's 8B — gated, needs a Hugging Face token"},
+    {id:"google/gemma-3-4b-it", name:"Gemma-3-4B IT", b:4, gated:true, note:"Google's Gemma — gated, needs a Hugging Face token"},
+    {id:"Qwen/Qwen3-4B", name:"Qwen3-4B", b:4, note:"Qwen3 — the newer generation"},
+    {id:"Qwen/Qwen3-8B", name:"Qwen3-8B", b:8, note:"Qwen3 at 8B — a quality step up"},
+    {id:"ibm-granite/granite-3.3-8b-instruct", name:"IBM Granite 3.3 8B", b:8, note:"IBM's Granite 3.3 — enterprise-tuned"},
+    {id:"allenai/Olmo-3-7B-Instruct", name:"Olmo-3-7B Instruct", b:7, note:"Allen Institute's fully open model"},
+    {id:"microsoft/phi-4", name:"Phi-4 14B", b:14, note:"Microsoft's Phi-4 — reasoning-leaning 14B"},
+    {id:"Qwen/Qwen2.5-14B-Instruct", name:"Qwen2.5-14B Instruct", b:14, note:"Qwen at 14B"},
+    {id:"mistralai/Mistral-Small-24B-Instruct-2501", name:"Mistral Small 24B", b:24, note:"Mistral's 24B — Modal recommended"},
+    {id:"meta-llama/Llama-3.3-70B-Instruct", name:"Llama-3.3-70B Instruct", b:70, gated:true, note:"Meta's 70B — company iron, gated"}
+  ]},
+  {label:"Specialists — already fine-tuned; tune them further", models:[
+    {id:"Qwen/Qwen2.5-Coder-3B-Instruct", name:"Qwen2.5-Coder-3B", b:3, note:"Already a code specialist — add your specialty on top"},
+    {id:"Qwen/Qwen2.5-Coder-7B-Instruct", name:"Qwen2.5-Coder-7B", b:7, note:"The bigger code specialist"},
+    {id:"deepseek-ai/DeepSeek-R1-Distill-Qwen-7B", name:"DeepSeek-R1-Distill-7B", b:7, note:"Already a reasoning specialist, distilled from R1"},
+    {id:"Qwen/Qwen2.5-Coder-14B-Instruct", name:"Qwen2.5-Coder-14B", b:14, note:"The 14B code specialist"},
+    {id:"Qwen/Qwen2.5-Coder-32B-Instruct", name:"Qwen2.5-Coder-32B", b:32, note:"The 32B code specialist — Modal recommended"},
+    {id:"deepseek-ai/DeepSeek-R1-Distill-Qwen-14B", name:"DeepSeek-R1-Distill-14B", b:14, note:"The bigger R1 reasoning distill"}
+  ]}
+];
+const METHODS = [
+  {id:"lora", name:"LoRA — adapter training", note:"The standard. Trains a small adapter on the frozen model. Fast, cheap, proven."},
+  {id:"qlora", name:"QLoRA — 4-bit adapter training", note:"LoRA on a 4-bit compressed base. Fits the biggest models on a free GPU. Sets precision to 4-bit for you."},
+  {id:"dora", name:"DoRA — decomposed adapter", note:"A newer LoRA variant that also learns each weight's magnitude. Often a small quality bump, slightly slower."},
+  {id:"full", name:"Full fine-tune — every weight", note:"No adapter: every weight trains. Best ceiling, hungriest run — full precision, more memory, slower. Small models only on a free GPU."},
+  {id:"abliterate", name:"Abliteration — remove refusals", note:"The Heretic-style edit. No training data: the job measures the model's refusal direction with a built-in probe set and removes it from the weights. The report becomes a refusal probe, before vs after. Your packs are not used."}
+];
+function methodById(id){ return METHODS.find(m=>m.id===id) || METHODS[0]; }
+const QUANTS = [
+  {id:"bf16", name:"Full precision (bf16)", note:"Best quality — needs the most GPU memory"},
+  {id:"8bit", name:"8-bit", note:"Half the memory, tiny quality cost"},
+  {id:"4bit", name:"4-bit (QLoRA)", note:"Recommended for free GPUs — fits big models on small cards"}
+];
+const AMOUNTS = [
+  {n:150, name:"Starter", note:"A taste — minutes of training"},
+  {n:400, name:"Recommended", note:"The amount we pre-selected for this pack"},
+  {n:2000, name:"Deep", note:"A serious run — still capped by the pack's size"},
+  {n:8000, name:"Monster", note:"Company-iron territory — the full works", companyOnly:true}
+];
+const COMPUTE = [
+  {id:"kaggle", name:"Your Kaggle", note:"Free GPU hours · launched from this page"},
+  {id:"hosted", name:"Hosted (our Modal)", note:"We run it · flagship report is the example"},
+  {id:"modal", name:"Your Modal", note:"Your workspace · fastest, no queue"}
+];
+let sel = {packs:["python-debugging"], hw:"modern", model:"Qwen/Qwen2.5-3B-Instruct", quant:"4bit", amount:400, compute:"kaggle", method:"lora"};
+let jobState = null;   // set by buildJob; renderJobDetails paints from it + current sel
+let cdTimer = null;
+
+function esc(t){return (t||'').replace(/</g,'&lt;')}
+const KIND_OF = {"python-debugging":"Code","python-debugging-hard":"Code","sql-generation":"Code","fire-emergency":"Classification","hf-sql-create-context":"Code","hf-magicoder":"Code","hf-codealpaca":"Code","hf-bitext-support":"Chat","hf-numinamath":"Math","hf-xlam":"Function calling","hf-ultrachat":"Chat","hf-pubmedqa":"Question answering","hf-medqa":"Question answering","hf-camel-biology":"Knowledge","hf-magicoder-evol":"Code","hf-openhermes":"Instruction","hf-gsm8k":"Math","hf-sciq":"Question answering","hf-arc":"Question answering","hf-aya":"Instruction","hf-finance-sentiment":"Classification","hf-halueval":"Question answering"};
+function kindOf(p){ return p.kind || KIND_OF[p.id] || p.cat; }
+function packs(){ return sel.packs.map(id=>PACKS.find(x=>x.id===id)).filter(Boolean); }
+function pack(){ return packs()[0]; }
+function packLabel(){ return packs().map(p=>p.name).join(' + '); }
+function packSpecs(){ return packs().map(p=> p.hf ? {source:'hf', id:p.hf, config:p.hfConfig||''} : {source:'site', id:p.id}); }
+function hwTier(){ return HW.find(h=>h.id===sel.hw); }
+function modelById(id){ for(const g of MODEL_GROUPS) for(const m of g.models) if(m.id===id) return m; return null; }
+function eligible(m){ return m.b <= hwTier().maxB; }
+function effAmount(){ return Math.min(sel.amount, packs().reduce((a,p)=>a+p.size,0)); }
+
+let packFilter = 'All';
+function togglePack(id){
+  if(sel.packs.includes(id)){ if(sel.packs.length>1) sel.packs=sel.packs.filter(x=>x!==id); }
+  else sel.packs.push(id);
+  renderPacks(); refreshJob();
+}
+function updateMixUI(){
+  const ps=packs();
+  const cp=document.getElementById('chosenPack');
+  if(cp) cp.textContent=(ps.length>1?'Mix: ':'Pack: ')+packLabel();
+  const bar=document.getElementById('mixBar');
+  if(!bar) return;
+  const kinds=[...new Set(ps.map(kindOf))];
+  bar.innerHTML=`<strong>Your mix — ${ps.length} pack${ps.length>1?'s':''}:</strong> ${ps.map(p=>esc(p.name)).join(' + ')}
+    <div class="note" style="margin-top:4px">Kinds in this mix: ${kinds.join(', ')}. The run shuffles all of them together and holds out a test from each pack. The amount in step 3 is the total across the mix. Mix multiples of the same kind to go deep, or different kinds to go broad.</div>
+    <button type="button" class="cta" id="mixGo" style="margin-top:8px">Create with this mix</button>`;
+  document.getElementById('mixGo').addEventListener('click',()=>{ switchView('create'); refreshJob(); });
+}
+function renderPacks(){
+  const kinds=['All', ...new Set(PACKS.map(kindOf))];
+  document.getElementById('packChips').innerHTML = kinds.map(c=>
+    `<button type="button" class="chip ${packFilter===c?'sel':''}" data-kind="${c}" aria-pressed="${packFilter===c}">${c}</button>`).join('');
+  document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{
+    packFilter=b.dataset.kind; renderPacks();
+  }));
+  const shown = packFilter==='All' ? PACKS : PACKS.filter(p=>kindOf(p)===packFilter);
+  document.getElementById('packCount').textContent = 'Showing '+shown.length+' of '+PACKS.length+' packs.';
+  const vc=document.querySelector('.vcount'); if(vc) vc.textContent=PACKS.length+' packs';
+  document.getElementById('packGrid').innerHTML = shown.map(p=>{
+    const inMix=sel.packs.includes(p.id);
+    return `
+    <div class="card ${inMix?'inmix':''}">
+      <span class="badge ${p.status}">${p.statusLabel}</span>${p.gated?'<span class="badge gated">Gated</span>':''}
+      <h3>${p.name}</h3><div class="cat">${kindOf(p)} · ${p.source}</div>
+      <p class="note" style="min-height:66px">${p.blurb}</p>
+      <dl>
+        <div><dt>Training set</dt><dd>${p.examples}</dd></div>
+        <div><dt>Held-out test</dt><dd>${p.evalSize}</dd></div>
+        <div><dt>Scoring</dt><dd>${p.scorer}</dd></div>
+        <div><dt>License</dt><dd>${p.license}</dd></div>
+      </dl>
+      <button type="button" class="cta ${inMix?'':'secondary'}" data-toggle="${p.id}">${inMix?'In your mix — tap to remove':'Add to mix'}</button>
+      <button type="button" class="cta secondary" data-solo="${p.id}" style="margin-top:8px">Train on this alone</button>
+    </div>`;}).join('');
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>togglePack(b.dataset.toggle)));
+  document.querySelectorAll('[data-solo]').forEach(b=>b.addEventListener('click',()=>{
+    sel.packs=[b.dataset.solo];
+    renderPacks(); switchView('create'); refreshJob();
+  }));
+  updateMixUI();
+}
+function renderHW(){
+  const el=document.getElementById('hwOpts');
+  el.innerHTML=HW.map(h=>`<button type="button" class="opt ${sel.hw===h.id?'sel':''}" data-hw="${h.id}" aria-pressed="${sel.hw===h.id}">${h.name}<small>${h.note}</small></button>`).join('');
+  el.querySelectorAll('[data-hw]').forEach(o=>o.addEventListener('click',()=>{
+    sel.hw=o.dataset.hw;
+    sel.quant=hwTier().quant;
+    const cur=modelById(sel.model);
+    if(!cur || !eligible(cur)){
+      const rec=MODEL_GROUPS.flatMap(g=>g.models).filter(eligible)
+        .sort((a,b)=>Math.abs(a.b-3)-Math.abs(b.b-3))[0];
+      if(rec) sel.model=rec.id;
+    }
+    renderHW(); renderModels(); renderOpts('quantOpts', QUANTS, 'quant'); renderAmounts();
+    refreshJob();
+  }));
+  const hidden=MODEL_GROUPS.flatMap(g=>g.models).filter(m=>!eligible(m)).length;
+  document.getElementById('hwNote').innerHTML = esc(hwTier().fit)+'. '+(hidden
+    ? hidden+' bigger model'+(hidden>1?'s are':' is')+' hidden — your finished model has to run on the machine you picked. Pick a bigger machine to unlock them.'
+    : 'Every model is on the menu for this machine.')
+    +' Fit guidance follows <a href="https://canirun.ai" target="_blank" rel="noopener">CanIRun.ai</a> — check your exact machine there.';
+}
+function renderModels(){
+  const el=document.getElementById('modelOpts');
+  el.innerHTML = MODEL_GROUPS.map(g=>{
+    const vis=g.models.filter(eligible);
+    if(!vis.length) return '';
+    return `<div class="group-label">${g.label}</div>
+    <div class="opts">${vis.map(m=>`
+      <button type="button" class="opt ${sel.model===m.id?'sel':''}" data-model="${m.id}" aria-pressed="${sel.model===m.id}">${m.name}${m.gated?'<span class="badge gated">Gated</span>':''}<small>${m.note}</small></button>`).join('')}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-model]').forEach(o=>o.addEventListener('click',()=>{
+    sel.model=o.dataset.model; renderModels(); refreshJob();
+  }));
+  updateGatedWarn();
+}
+function updateGatedWarn(){
+  const gm=modelById(sel.model);
+  const warn=document.getElementById('gatedWarn');
+  if(!warn) return;
+  if(gm && gm.gated){
+    const tok=(document.getElementById('hfToken').value||'').trim();
+    warn.style.display='';
+    if(tok){
+      warn.innerHTML='Token provided — it travels only into your notebook. One more gate: the license for this model must be accepted on <a href="https://huggingface.co/'+gm.id+'" target="_blank" rel="noopener">its Hugging Face page</a>, or the download still refuses.';
+    } else {
+      warn.textContent='Heads-up: '+gm.name+' is gated on Hugging Face — the run needs your Hugging Face token (the Hugging Face section below) or it stops at the download.';
+    }
+  } else { warn.style.display='none'; }
+}
+function renderAmounts(){
+  const items=AMOUNTS.filter(a=>!a.companyOnly || sel.hw==='company');
+  if(!items.find(a=>a.n===sel.amount)) sel.amount=400;
+  renderOpts('amountOpts', items, 'amount');
+}
+function renderOpts(elId, items, key){
+  const el=document.getElementById(elId);
+  el.innerHTML=items.map((it,i)=>`<button type="button" class="opt ${sel[key]===(it.id??it.n)?'sel':''}" data-i="${i}" aria-pressed="${sel[key]===(it.id??it.n)}">${it.name}<small>${it.note}</small></button>`).join('');
+  el.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+    const it=items[+o.dataset.i]; sel[key]=(it.id??it.n);
+    if(key==='compute'){ document.getElementById('kaggleBox').style.display = sel.compute==='kaggle' ? '' : 'none'; }
+    renderOpts(elId, items, key);
+    refreshJob();
+  }));
+  if(elId==='quantOpts') applyQuantLock();
+}
+function applyQuantLock(){
+  const forced = sel.method==='qlora' ? '4bit' : (sel.method==='full'||sel.method==='abliterate') ? 'bf16' : null;
+  document.querySelectorAll('#quantOpts .opt').forEach(b=>{
+    const it=QUANTS[+b.dataset.i];
+    b.classList.toggle('off', !!forced && it && it.id!==forced);
+  });
+}
+function estimateMinutes(){
+  if(sel.method==='abliterate') return 15;
+  const m=modelById(sel.model);
+  const sizeFactor = m ? Math.max(1, m.b/3) : 1;
+  const quantFactor = sel.quant==='bf16' ? 1.25 : sel.quant==='8bit' ? 1.1 : 1;
+  const methodFactor = {lora:1, qlora:0.9, dora:1.15, full:1.8}[sel.method] || 1;
+  const train = (5 + (effAmount()/400)*9*sizeFactor) * quantFactor * methodFactor;
+  const evalMins = packs().length * 2;
+  return Math.max(4, Math.round(train + evalMins));
+}
+function refreshEstimate(){
+  const el=document.getElementById('estBox');
+  if(!el) return;
+  const mins=estimateMinutes();
+  const lo=Math.max(3, Math.round(mins*0.7)), hi=Math.round(mins*1.5);
+  if(sel.method==='abliterate'){
+    el.innerHTML=`<div class="t">~${mins} min</div><p class="note" style="margin-top:4px">No training: load the model, run the refusal probe, edit the weights, probe again. Roughly ${lo}–${hi} minutes on a free Kaggle T4. Kaggle queue time is extra and varies.</p>`;
+    return;
+  }
+  el.innerHTML=`<div class="t">~${mins} min</div><p class="note" style="margin-top:4px">Estimated training + before/after testing on a free Kaggle T4: roughly ${lo}–${hi} minutes for ${effAmount()} examples of ${esc(sel.model.split('/').pop())} with ${esc(methodById(sel.method).name.split(' — ')[0])}. Bigger amounts, bigger models, and full fine-tunes take longer; Kaggle queue time is extra and varies. The live countdown starts when your run does.</p>`;
+}
+function renderMethods(){
+  const el=document.getElementById('methodOpts');
+  el.innerHTML=METHODS.map(m=>`<button type="button" class="opt ${sel.method===m.id?'sel':''}" data-method="${m.id}" aria-pressed="${sel.method===m.id}">${m.name}<small>${m.note}</small></button>`).join('');
+  el.querySelectorAll('[data-method]').forEach(o=>o.addEventListener('click',()=>{
+    sel.method=o.dataset.method;
+    if(sel.method==='qlora') sel.quant='4bit';
+    if(sel.method==='full'||sel.method==='abliterate') sel.quant='bf16';
+    renderMethods(); renderOpts('quantOpts', QUANTS, 'quant'); refreshJob();
+  }));
+  applyQuantLock();
+  const note=document.getElementById('methodNote');
+  if(note){
+    note.textContent = sel.method==='abliterate'
+      ? 'Abliteration ignores your pack selection — there is no training data. It edits the starting model directly and reports refusal rates before and after.'
+      : sel.method==='full'
+      ? 'Full fine-tuning needs full precision and trains every weight — on a free GPU keep the model small and the amount modest, or the run crawls.'
+      : sel.method==='qlora'
+      ? 'QLoRA sets precision to 4-bit — the other precision choices are greyed out because the method defines it.'
+      : '';
+  }
+  refreshEstimate();
+}
+function oneLiner(){
+  let s='!wget -q '+location.origin+'/run.py && python3 run.py --model '+sel.model+' --quant '+sel.quant+' --amount '+effAmount()+' --base '+location.origin;
+  s+=" --packs-json '"+btoa(JSON.stringify(packSpecs()))+"'";
+  s+=' --method '+sel.method;
+  return s;
+}
+function handoffText(runRef){
+  return [
+    'Set up my specialized model. Everything below is already trained and tested — your job is only the download and the plug-in.',
+    '',
+    '1. Base model: pull "'+sel.model+'" from Hugging Face.',
+    '2. My training run: '+runRef,
+    '   Download its output files: the "adapter" folder and "results.json".',
+    '3. Load the base model, then attach the adapter with PEFT (PeftModel.from_pretrained). If you need one standalone model, merge the adapter into the base weights and save.',
+    '4. "results.json" is the run\'s report — base score vs tuned score on a held-out test. Show it to me.',
+    '',
+    'Training data: '+packLabel()+' · Precision used in training: '+sel.quant+' · Trained on cloud GPUs via Model Factory ('+location.origin+').'
+  ].join('\n');
+}
+function handoffHTML(runRef){
+  return `<h4 style="margin:18px 0 6px">When it finishes — hand this to your agent</h4>
+    <p class="note">One copy-paste. Your agent pulls the base model from Hugging Face and the trained adapter from the run, and plugs them together.</p>
+    <textarea class="handoff" id="handoffTxt" readonly>${esc(handoffText(runRef))}</textarea>
+    <button class="cta secondary" id="cpHandoff" style="margin-top:8px">Copy the instructions</button>`;
+}
+function wireHandoff(){
+  const b=document.getElementById('cpHandoff');
+  if(!b) return;
+  b.addEventListener('click',()=>{
+    const t=document.getElementById('handoffTxt'); t.select();
+    if(navigator.clipboard) navigator.clipboard.writeText(t.value);
+    b.textContent='Copied';
+  });
+}
+function startCountdown(live){
+  if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+  const el=document.getElementById('cdWrap');
+  if(!el) return;
+  const mins=estimateMinutes();
+  let left=mins*60; const total=left;
+  el.innerHTML=`<div class="count"><div class="t" id="cdT">${mins}:00</div>
+    <div class="cap">estimated time left — training runs on Kaggle's GPUs${live?' · this page checks the run every minute':''}</div></div>
+    <div class="bar"><i id="cdBar"></i></div>
+    <p class="note" id="cdStatus">${live?'Run is live in your Kaggle account.':'Countdown is an estimate — Kaggle queue time varies.'}</p>`;
+  cdTimer=setInterval(()=>{
+    left=Math.max(0,left-1);
+    const t=document.getElementById('cdT'); if(!t){clearInterval(cdTimer); cdTimer=null; return;}
+    t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    const bar=document.getElementById('cdBar'); if(bar) bar.style.width=Math.min(97,((total-left)/total)*100)+'%';
+    if(left===0){ const cs=document.getElementById('cdStatus'); if(cs) cs.textContent='Wrapping up — check the run output for results.json.'; clearInterval(cdTimer); cdTimer=null; }
+  },1000);
+}
+function summaryLine(){
+  const ps=packs();
+  const hfNote=ps.filter(p=>p.hf).map(p=>p.hf).join(', ');
+  return `Training data: <strong>${packLabel()}</strong>${hfNote?` (loaded live from Hugging Face: <strong>${hfNote}</strong>)`:''} · Starting model: <strong>${sel.model}</strong> · Method: <strong>${methodById(sel.method).name.split(' — ')[0]}</strong> · Precision: <strong>${sel.quant}</strong> · Amount: <strong>${effAmount()} examples across the mix</strong> · Estimated time: <strong>~${estimateMinutes()} min</strong> on a free Kaggle T4`;
+}
+function renderJobDetails(){
+  const panel=document.getElementById('jobPanel');
+  if(!jobState){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  if(sel.compute!==jobState.mode){
+    panel.innerHTML=`<div class="jobbox"><strong>Selections changed.</strong>
+      <p class="note" style="margin-top:6px">You switched where it trains after building this job. Click <em>Create my model</em> to build the job for the new choice — nothing was launched for it yet.</p></div>`;
+    return;
+  }
+  if(jobState.mode==='modal'){
+    panel.innerHTML=`<div class="jobbox"><strong>Your training job is a Modal app.</strong>
+      The same bundle — pack, model, training, and the before/after test — packaged to run in your Modal workspace. This build of the app covers the packs we host on this site with the standard LoRA method; Hugging Face packs and the other training methods currently run through the Kaggle path.
+      <ol>
+        <li>Download the app: <a href="assets/modal_app.py" download><strong>modal_app.py</strong></a></li>
+        <li>Install Modal and sign in with your own account: <code>pip install modal &amp;&amp; modal setup</code></li>
+        <li>Run it: <code>modal run modal_app.py</code> — it trains on your Modal bill and prints your report.</li>
+      </ol>
+      <p class="note">${summaryLine()} · Heads-up: this file is generated to spec and has not yet been run on Modal — the Kaggle path is the one verified today.</p>
+      <div id="handoffWrap">${handoffHTML('the Modal run of this job (the modal_app.py run in your workspace).')}</div></div>`;
+    wireHandoff();
+    return;
+  }
+  if(jobState.mode==='hosted'){
+    panel.innerHTML=`<div class="jobbox"><strong>Hosted runs train on our Modal.</strong>
+      <p class="note" style="margin-top:8px">The flagship pack's hosted run is the living example: its full before/after report is in <a href="#report" id="hostedReportLink">the report section</a> below — a real training run, real test, real numbers. Hosted training for every pack opens with the full build; for a run of your own today, the Kaggle path does the identical job on your free hours.</p></div>`;
+    const rl=document.getElementById('hostedReportLink');
+    if(rl) rl.addEventListener('click', e=>{ e.preventDefault(); switchView('report'); });
+    return;
+  }
+  // Kaggle
+  const nbUrl=jobState.nbUrl||'';
+  if(jobState.launched){
+    panel.innerHTML=`<div class="jobbox"><strong>Training started — from this page.</strong>
+      <p class="note" style="margin-top:6px">A notebook appeared in your Kaggle: <a href="${nbUrl}" target="_blank" rel="noopener">${nbUrl}</a>. It is training now on your free GPU hours. Leave this page open — it checks the run every minute.</p>
+      <p class="note">${summaryLine()}</p>
+      <div id="cdWrap"></div>
+      <div id="handoffWrap">${handoffHTML('the Kaggle notebook at '+nbUrl)}</div></div>`;
+    startCountdown(true);
+  } else {
+    panel.innerHTML=`<div class="jobbox"><strong>One paste starts it instead.</strong>
+      <p class="note" style="margin-top:6px">${esc(jobState.errMsg||'')} No giant code blocks, no error walls — this is a single line. Open a <a href="https://www.kaggle.com/code" target="_blank" rel="noopener">new Kaggle notebook</a>, turn on GPU + internet in its settings, paste this one line into the first cell, and run it:</p>
+      <div class="oneline">${esc(oneLiner())}</div>
+      <p class="note">It downloads the whole job from this site and runs it — pack, training, before/after test, report. Or skip the line entirely: <a href="#" id="dlNb"><strong>download the ready notebook</strong></a> and import it (New Notebook → File → Import). Same job, same report.</p>
+      <p class="note">${summaryLine()}</p>
+      <div id="cdWrap"></div>
+      <div id="handoffWrap">${handoffHTML('the Kaggle notebook you started with the one-line paste (its output holds the adapter).')}</div></div>`;
+    startCountdown(false);
+    const dl=document.getElementById('dlNb');
+    if(dl) dl.addEventListener('click', async (e)=>{
+      e.preventDefault();
+      try{
+        const txt=await personalizedNotebook();
+        const blob=new Blob([txt],{type:'application/json'});
+        const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download='model-factory-'+(sel.packs.length>1?'mix':sel.packs[0])+'.ipynb'; a.click(); URL.revokeObjectURL(a.href);
+      }catch(err){ alert('Notebook template could not be loaded — check your connection and try again.'); }
+    });
+  }
+  wireHandoff();
+}
+function refreshJob(){
+  refreshEstimate();
+  if(!jobState) return;
+  renderJobDetails();
+}
+function utf8b64(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin=''; const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH){ bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+CH)); }
+  return btoa(bin);
+}
+function specsForPacks(packObjs){
+  return packObjs.map(p=>{
+    if(p.custom) return {source:'inline', id:p.id, rows_b64:utf8b64(JSON.stringify({kind:kindOf(p), rows:((typeof customRows!=='undefined'&&customRows[p.id])||[])}))};
+    return p.hf ? {source:'hf', id:p.hf, config:p.hfConfig||''} : {source:'site', id:p.id};
+  });
+}
+function inlinePayloadSize(packObjs){
+  let n=0;
+  packObjs.forEach(p=>{ if(p.custom){ try{ n+=Math.ceil(JSON.stringify({kind:kindOf(p), rows:((typeof customRows!=='undefined'&&customRows[p.id])||[])}).length*4/3); }catch(e){} } });
+  return n;
+}
+async function personalizedNotebookFor(cfg){
+  const p=cfg.packObjs[0];
+  const res=await fetch('notebooks/train.ipynb'); let txt=await res.text();
+  txt=txt.split('__PACK_BASE_URL__').join(location.origin)
+         .split('__PACK_SOURCE__').join(p.hf?'hf':'site')
+         .split('__HF_ID__').join(p.hf||'')
+         .split('__HF_CONFIG__').join(p.hfConfig||'')
+         .split('__HF_TOKEN__').join(cfg.hfToken||'')
+         .split('__WC_KEY__').join(cfg.wcKey||'')
+         .split('__WC_ENV__').join(cfg.wcEnv||'')
+         .split('__QUANT__').join(cfg.quant)
+         .split('__PACKS_JSON__').join(utf8b64(JSON.stringify(specsForPacks(cfg.packObjs))));
+  txt=txt.split('__METHOD__').join(cfg.method);
+  const lp=cfg.loop||{on:false,target:null,maxRounds:5};
+  txt=txt.split('__LOOP_MAX_ROUNDS__').join(String(lp.maxRounds||5))
+         .split('__LOOP_TARGET__').join(lp.target==null?'':String(lp.target))
+         .split('__LOOP__').join(lp.on?'on':'off');
+  txt=txt.replace('PACK_ID = \\"python-debugging\\"', 'PACK_ID = \\"'+p.id+'\\"');
+  txt=txt.replace('BASE_MODEL = \\"Qwen/Qwen2.5-3B-Instruct\\"', 'BASE_MODEL = \\"'+cfg.model+'\\"');
+  txt=txt.replace('AMOUNT = 400', 'AMOUNT = '+cfg.amount);
+  if(cfg.seed && cfg.seed!==20261203) txt=txt.replace('SEED = 20261203', 'SEED = '+cfg.seed);
+  return txt;
+}
+async function personalizedNotebook(){
+  const hfTok=(document.getElementById('hfToken').value||'').trim();
+  const wcKey=(document.getElementById('wcKey').value||'').trim();
+  const wcEnv=(document.getElementById('wcEnv').value||'').trim();
+  return personalizedNotebookFor({packObjs:packs(), model:sel.model, quant:sel.quant, method:sel.method,
+    amount:effAmount(), hfToken:hfTok, wcKey:wcKey, wcEnv:wcEnv, loop:{on:false,target:null,maxRounds:5}});
+}
+async function pollStatus(user, slug){
+  const keyEl=document.getElementById('kgKey');
+  for(let i=0;i<180;i++){
+    await new Promise(r=>setTimeout(r,60000));
+    const key=keyEl.value.trim(); if(!key) return;
+    try{
+      const r=await fetch('https://www.kaggle.com/api/v1/kernels/status?userName='+encodeURIComponent(user)+'&kernelSlug='+encodeURIComponent(slug),{headers:{Authorization:'Basic '+btoa(user+':'+key)}});
+      if(!r.ok){
+        const cs=document.getElementById('cdStatus');
+        if(cs) cs.textContent='Kaggle status check failed (HTTP '+r.status+') — the run may still be training, but this page can no longer check it. If your key changed, re-enter it and rebuild the job.';
+        if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+        return;
+      }
+      const j=await r.json();
+      const st=(j.status||'').toLowerCase();
+      const cs=document.getElementById('cdStatus');
+      if(cs) cs.textContent='Kaggle says: '+j.status+(j.failureMessage?' — '+j.failureMessage:'');
+      if(st.includes('complete')){ if(cs) cs.textContent='Done — your model is trained. The adapter and results.json are in the notebook output.'; return; }
+      if(st.includes('error')||st.includes('cancel')){ return; }
+    }catch(e){ /* keep polling quietly */ }
+  }
+}
+async function buildJob(){
+  const panel=document.getElementById('jobPanel');
+  panel.style.display='block';
+  if(sel.compute!=='kaggle'){
+    jobState={mode:sel.compute};
+    renderJobDetails();
+    panel.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  const user=document.getElementById('kgUser').value.trim();
+  const key=document.getElementById('kgKey').value.trim();
+  try{ localStorage.setItem('mf_kg_user', user); }catch(e){}
+  const slug=sel.packs.length>1?'model-factory-mix':'model-factory-'+sel.packs[0];
+  const nbUrl=user?('https://www.kaggle.com/code/'+user+'/'+slug):'';
+  panel.innerHTML=`<div class="jobbox"><strong>Launching…</strong><p class="note">Talking to Kaggle with your key.</p></div>`;
+  panel.scrollIntoView({behavior:'smooth'});
+  let launched=false, errMsg='';
+  if(user && key){
+    try{
+      const nbTxt=await personalizedNotebook();
+      const auth='Basic '+btoa(user+':'+key);
+      const r=await fetch('https://www.kaggle.com/api/v1/kernels/push',{
+        method:'POST',
+        headers:{Authorization:auth,'Content-Type':'application/json'},
+        body:JSON.stringify({slug:user+'/'+slug, title:'Model Factory — '+packLabel(), newTitle:'Model Factory — '+packLabel(), text:nbTxt,
+          language:'python', kernelType:'notebook', kernel_type:'notebook', isPrivate:true,
+          enableGpu:true, enable_gpu:true, enableInternet:true, enable_internet:true,
+          categoryIds:[], datasetDataSources:[], kernelDataSources:[], modelDataSources:[], competitionDataSources:[]})
+      });
+      let j={}; try{ j=await r.json(); }catch(e){}
+      if(r.ok && !j.hasError){ launched=true; }
+      else { errMsg='Kaggle answered: '+(j.error||('HTTP '+r.status))+'.'; }
+    }catch(e){ errMsg='The browser could not reach Kaggle\'s API directly.'; }
+  } else {
+    errMsg='No Kaggle key pasted yet.';
+  }
+  jobState={mode:'kaggle', launched, errMsg, nbUrl};
+  renderJobDetails();
+  if(launched) pollStatus(user, slug);
+}
+function reportHTML(r, title){
+    const pct=x=>Math.round(x*100)+'%';
+    let wcBlock='';
+    const wc=r.whitecircle;
+    if(wc && !wc.error && wc.tuned_score!=null){
+      wcBlock=`<div class="report-grid" style="margin-top:16px">
+        <div class="scorebox"><div class="big">${pct(wc.base_score||0)}</div><div class="cap">White Circle policy grade — base</div></div>
+        <div class="scorebox"><div class="big">${pct(wc.tuned_score)}</div><div class="cap">White Circle policy grade — specialized</div></div>
+      </div><p class="note" style="margin-top:10px">White Circle checked the held-out replies against the policy environment (insecure code, secrets, refusals, repetition). ${(wc.flagged_policies&&wc.flagged_policies.length)?('Flagged on the specialized model: '+esc(wc.flagged_policies.join(', '))+'.'):'No policy flagged the specialized model\'s replies.'}</p>`;
+    } else if(wc && wc.error){
+      wcBlock=`<p class="note" style="margin-top:10px">White Circle grading was skipped in this run (${esc(wc.error)}).</p>`;
+    } else if(wc && wc.graded===0){
+      wcBlock=`<p class="note" style="margin-top:10px">White Circle grading ran but no replies completed their checks — no grade to show.</p>`;
+    }
+    let roundsBlock='';
+    if(Array.isArray(r.rounds) && r.rounds.length){
+      const wcp=x=> x==null?'—':pct(x);
+      let rows='';
+      r.rounds.forEach(rd=>{
+        const isBest = r.best_round && rd.round===r.best_round;
+        rows+=`<div class="sample" style="margin-top:10px"><h4>Round ${rd.round}${isBest?' — best round (ships)':''} — ${rd.accepted?'<span style="color:#22c55e">accepted</span>':'<span style="color:#e5484d">rejected</span>'}</h4>
+        <p class="note">Eval score: <strong>${pct(rd.score||0)}</strong> · White Circle grade: <strong>${wcp(rd.wc_score)}</strong>${(rd.flagged_policies&&rd.flagged_policies.length)?(' · Flagged: '+esc(rd.flagged_policies.join(', '))):''} · Training time: <strong>${Math.round((rd.train_seconds||0)/60)} minutes</strong></p></div>`;
+      });
+      let dec='';
+      if(Array.isArray(r.decisions) && r.decisions.length){
+        let items='';
+        r.decisions.forEach(d=>{
+          const kc=d.knobs_changed?Object.keys(d.knobs_changed).map(k=>{const v=d.knobs_changed[k]; return k+': '+(Array.isArray(v)?(v[0]+' → '+v[1]):v);}).join('; '):'';
+          items+=`<div class="sample" style="margin-top:10px"><h4>After round ${d.round} — ${esc(d.action||'')}</h4>
+          <p class="note">${esc(d.reason||'')}${kc?('<br>Knobs changed: '+esc(kc)+'.'):''}${d.proposal?('<br>Proposer: '+esc(d.proposal.knob||'')+' → '+esc(String(d.proposal.new_value))+' — '+esc(d.proposal.reason||''))+'':''}${d.verdict?('<br>Constitution verdict: '+esc(d.verdict)+'.'):''}</p></div>`;
+        });
+        dec=`<h4 style="margin:18px 0 4px">Decision log</h4><p class="note">What the loop's decider proposed between rounds, and what the rule table allowed.</p>${items}`;
+      }
+      roundsBlock=`<h4 style="margin:18px 0 4px">The climb — round by round</h4><p class="note">This run trained in a loop: each round started from the best adapter so far, and only an improving, policy-clean round became the new base. The best round is the one that ships.</p>${rows}${dec}`;
+    }
+    let samples='';
+    const verdict=(v)=> (v===true?' — passed':v===false?' — failed':'');
+    (r.samples||[]).forEach((s,i)=>{
+      samples+=`<div class="sample"><h4>Held-out test ${i+1} — ${esc(s.category||'debugging')}</h4>
+        <div class="who">The bug</div><pre>${esc(s.prompt||s.buggy||'')}</pre>
+        <div class="who">Base model${verdict(s.base_pass)}</div><pre>${esc(s.base_output)}</pre>
+        <div class="who">Specialized model${verdict(s.tuned_pass)}</div><pre>${esc(s.tuned_output)}</pre></div>`;
+    });
+    return `
+      <h3 style="margin-top:0">${esc(title)}</h3>
+      <p class="note">Base model: <strong>${esc(r.base_model)}</strong> · Pack: <strong>${esc(r.pack)}</strong> · Trained on <strong>${r.amount} examples</strong> · Test: <strong>${r.eval_size} held-out problems</strong>, scored by running the model's fixed code against real unit tests · Training time: <strong>${Math.round(r.train_seconds/60)} minutes</strong> on a Kaggle T4.</p>
+      <div class="report-grid">
+        <div class="scorebox"><div class="big">${pct(r.base_score)}</div><div class="cap">Base model, before training</div></div>
+        <div class="scorebox"><div class="big">${pct(r.tuned_score)}</div><div class="cap">Specialized model, after training</div></div>
+      </div>
+      ${wcBlock}
+      ${roundsBlock}
+      <div class="samples">${samples}</div>`;
+}
+async function loadReport(){
+  const body=document.getElementById('reportBody');
+  try{
+    const res=await fetch('data/python-debugging/report.json');
+    if(!res.ok) throw 0;
+    const r=await res.json();
+    body.innerHTML=reportHTML(r, 'Flagship report — Python Debugging');
+  }catch(e){
+    body.innerHTML=`<h3 style="margin-top:0">Flagship report — Python Debugging</h3>
+    <p class="note">The first flagship run is training now on Kaggle. When it finishes, this panel shows the real before/after scores and sample fixes from that run — no placeholder numbers, ever. A model that did not improve would be reported as not improved.</p>`;
+  }
+}
+renderPacks(); renderHW(); renderModels(); renderMethods();
+renderOpts('quantOpts', QUANTS, 'quant');
+renderAmounts();
+renderOpts('computeOpts', COMPUTE, 'compute');
+try{ const u=localStorage.getItem('mf_kg_user'); if(u) document.getElementById('kgUser').value=u; }catch(e){}
+document.getElementById('hfToken').addEventListener('input', updateGatedWarn);
+document.getElementById('hfCheck').addEventListener('click', async ()=>{
+  const st=document.getElementById('hfStatus');
+  const tok=document.getElementById('hfToken').value.trim();
+  if(!tok){ st.textContent='Paste a token first.'; return; }
+  st.textContent='Checking with Hugging Face…';
+  try{
+    const r=await fetch('https://huggingface.co/api/whoami-v2',{headers:{Authorization:'Bearer '+tok}});
+    if(r.ok){ const j=await r.json(); st.textContent='Token works — signed in as '+(j.name||'your account')+'. Gated models whose license you accepted will download in the run.'; }
+    else { st.textContent='Hugging Face answered HTTP '+r.status+' — that token did not check out.'; }
+  }catch(e){ st.textContent='Could not reach Hugging Face from this browser — the token can still be used in the run.'; }
+  updateGatedWarn();
+});
+loadReport();
+document.getElementById('buildBtn').addEventListener('click', buildJob);
+// ---- App shell: sidebar views + ticker ----
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.dataset.view===name));
+  document.querySelectorAll('.vnav').forEach(b=>{
+    const on = b.dataset.view===name;
+    b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on);
+  });
+  const c = document.getElementById('content');
+  if(c) c.scrollTo({top:0});
+}
+document.querySelectorAll('.vnav').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+(function(){
+  const names = PACKS.map(p=>p.name).concat(MODEL_GROUPS.flatMap(g=>g.models).map(m=>m.name));
+  const s = names.join('  ·  ') + '  ·  ';
+  const t = document.getElementById('tickerTrack');
+  if(t) t.textContent = s + s;
+  const bb = document.getElementById('browseBtn');
+  if(bb) bb.addEventListener('click', e=>{ e.preventDefault(); document.getElementById('packGrid').scrollIntoView({behavior:'smooth'}); });
+})();
+
+let curStep = 1;
+function goStep(n){
+  curStep = n;
+  document.querySelectorAll('.fstep').forEach(s=>{ s.style.display = +s.dataset.step===n ? '' : 'none'; });
+  document.querySelectorAll('[data-goto]').forEach(b=>{
+    const on = +b.dataset.goto===n;
+    b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on);
+  });
+  if(n===4 && jobState) renderJobDetails();
+}
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>goStep(+b.dataset.goto)));
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>goStep(Math.min(4,curStep+1))));
+document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>goStep(Math.max(1,curStep-1))));
+// Scroll reveal + hero parallax (disabled for reduced motion)
+(function(){
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('.card, .how .step, .panel, h2.section, .cols .card');
+  if(reduced || !('IntersectionObserver' in window)){ return; }
+  targets.forEach((el,i)=>{ el.classList.add('rv'); el.style.transitionDelay = ((i%3)*70)+'ms'; });
+  const scroller = document.getElementById('content') || window;
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12, root: scroller===window ? null : scroller});
+  targets.forEach(el=>io.observe(el));
+  const glow = document.getElementById('heroGlow');
+  let ticking = false;
+  scroller.addEventListener('scroll', ()=>{
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(()=>{
+      const y = (scroller===window ? (window.scrollY||0) : scroller.scrollTop) || 0;
+      if(glow && y < 700) glow.style.transform = 'translateY('+(y*.28)+'px) scale('+(1+y*.0004)+')';
+      ticking = false;
+    });
+  }, {passive:true});
+})();
+
+</script>
+<script>
+// ================= Job Center / Autopilot (AUTOPILOT_SPEC.md) =================
+// Everything here is browser-local: queue, log, notifications, reports and
+// credentials live in localStorage/IndexedDB on this device only.
+let customRows = {};      // custom pack id -> rows (cache; IndexedDB is the store)
+let customPackMeta = [];  // [{id, name, kind, ts}]
+const JC = {
+  jobs: [], log: [], notifs: [], reports: [],
+  creds: {kgUser:'', kgKey:'', hfToken:'', wcKey:'', wcEnv:'', modalToken:''},
+  webhook: {url:'', on:false},
+  pollers: {},
+  wasActive: false
+};
+const JC_ACTIVE = ['dispatching','running','grading'];
+const JC_DONE = ['passed','failed-final','cancelled'];
+const JC_PAYLOAD_WARN = 2*1024*1024;
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function pct3(x){ return x==null ? '—' : (Math.round(x*1000)/10)+'%'; }
+function lsGet(k, dflt){ try{ const v=localStorage.getItem(k); return v==null? dflt : JSON.parse(v); }catch(e){ return dflt; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+// ---------- IndexedDB for custom pack rows ----------
+function idbOpen(){
+  return new Promise((res, rej)=>{
+    const rq=indexedDB.open('mf-db', 1);
+    rq.onupgradeneeded=()=>{ rq.result.createObjectStore('packs'); };
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>rej(rq.error);
+  });
+}
+async function idbPut(id, rows){
+  const db=await idbOpen();
+  return new Promise((res, rej)=>{ const tx=db.transaction('packs','readwrite'); tx.objectStore('packs').put(rows, id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); });
+}
+async function idbGet(id){
+  const db=await idbOpen();
+  return new Promise((res, rej)=>{ const rq=db.transaction('packs').objectStore('packs').get(id); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error); });
+}
+async function idbDel(id){
+  const db=await idbOpen();
+  return new Promise((res, rej)=>{ const tx=db.transaction('packs','readwrite'); tx.objectStore('packs').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); });
+}
+
+// ---------- Autopilot Log ----------
+function alog(event, detail){
+  JC.log.unshift({ts: Date.now(), event, detail});
+  if(JC.log.length>500) JC.log.length=500;
+  lsSet('mf_log', JC.log);
+  renderLog();
+}
+function renderLog(){
+  const el=document.getElementById('logList'); if(!el) return;
+  if(!JC.log.length){ el.innerHTML='<p class="note">Nothing logged yet.</p>'; return; }
+  el.innerHTML=JC.log.map(e=>`<div><span class="lt">${new Date(e.ts).toLocaleString()}</span> <strong>${esc(e.event)}</strong> — ${esc(e.detail)}</div>`).join('');
+}
+
+// ---------- Notifications ----------
+function updateBell(){
+  const n=JC.notifs.filter(x=>!x.read).length;
+  const el=document.getElementById('bellCount');
+  if(el) el.innerHTML = n? `<span class="ubadge">${n}</span>` : '';
+  const jc=document.getElementById('jobCount');
+  if(jc){ const q=JC.jobs.filter(j=>!JC_DONE.includes(j.state)).length; jc.textContent = q? String(q) : ''; }
+}
+function notify(type, title, body, jobId){
+  const n={id:uid(), ts:Date.now(), type, title, body, jobId:jobId||null, read:false};
+  JC.notifs.unshift(n);
+  if(JC.notifs.length>100) JC.notifs.length=100;
+  lsSet('mf_notifs', JC.notifs);
+  renderNotifs(); updateBell();
+  alog('notification', title+' — '+body);
+  if((type==='passed'||type==='failed-final') && 'Notification' in window && Notification.permission==='granted'){
+    try{ new Notification('Model Factory — '+title, {body}); }catch(e){}
+  }
+  if(JC.webhook.on && JC.webhook.url){
+    fetch(JC.webhook.url, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({type, title, body, jobId:jobId||null, ts:new Date(n.ts).toISOString()})}).catch(()=>{});
+  }
+}
+function renderNotifs(){
+  const el=document.getElementById('notifList'); if(!el) return;
+  if(!JC.notifs.length){ el.innerHTML='<p class="note">No notifications yet. The runner will speak up here.</p>'; return; }
+  el.innerHTML=JC.notifs.map(n=>`<div class="notifitem ${n.read?'':'unread'}"><strong>${esc(n.title)}</strong>
+    <div class="note">${esc(n.body)}</div><div class="note">${new Date(n.ts).toLocaleString()} · ${esc(n.type)}</div></div>`).join('');
+  const perm=document.getElementById('notifPerm');
+  if(perm && 'Notification' in window) perm.textContent='Browser notification permission: '+Notification.permission+'.';
+}
+
+// ---------- Estimates ----------
+function estimateFor(o){
+  if(o.method==='abliterate') return 15;
+  const m=modelById(o.model);
+  const sizeFactor = m ? Math.max(1, m.b/3) : 1;
+  const quantFactor = o.quant==='bf16' ? 1.25 : o.quant==='8bit' ? 1.1 : 1;
+  const methodFactor = {lora:1, qlora:0.9, dora:1.15, full:1.8}[o.method] || 1;
+  const train = (5 + (o.amount/400)*9*sizeFactor) * quantFactor * methodFactor;
+  return Math.max(4, Math.round(train + (o.nPacks||1)*2));
+}
+function jobEstMins(job){
+  const mult = job.loop && job.loop.on ? (job.loop.maxRounds||1) : 1;
+  return estimateFor({model:job.model, method:job.method, quant:job.quant, amount:job.amount, nPacks:job.packIds.length}) * mult;
+}
+
+// ---------- The pass gate ----------
+function gateTarget(job, results){
+  if(job.gate.mode==='absolute' && job.gate.target!=null && !isNaN(job.gate.target)) return +job.gate.target;
+  return (results.base_score||0) + (job.gate.delta!=null ? job.gate.delta : 0.02);
+}
+function evaluateGate(job, results){
+  const reasons=[];
+  if(!results || results.base_score==null || results.tuned_score==null)
+    return {pass:false, target:null, reasons:['results.json is missing base_score/tuned_score — nothing to grade against']};
+  const target=gateTarget(job, results);
+  let pass=true;
+  if(results.tuned_score>=target) reasons.push('tuned '+pct3(results.tuned_score)+' >= target '+pct3(target));
+  else { pass=false; reasons.push('tuned '+pct3(results.tuned_score)+' < target '+pct3(target)); }
+  const wc=results.whitecircle;
+  if(wc && !wc.error){
+    if(wc.tuned_score!=null && wc.base_score!=null){
+      if(wc.tuned_score>=wc.base_score) reasons.push('White Circle tuned '+pct3(wc.tuned_score)+' >= base '+pct3(wc.base_score));
+      else { pass=false; reasons.push('White Circle tuned '+pct3(wc.tuned_score)+' < base '+pct3(wc.base_score)); }
+    }
+    const flags=wc.flagged_policies||[];
+    if(flags.length){ pass=false; reasons.push('White Circle flagged the tuned model: '+flags.join(', ')+' — a flagged run fails the gate at any score'); }
+    else reasons.push('White Circle: no flagged policies');
+  } else if(job.wcExpected){
+    pass=false;
+    reasons.push('White Circle grading was expected but is absent ('+((wc&&wc.error)||'no whitecircle object in results')+') — the gate cannot confirm policy cleanliness');
+  }
+  if(Array.isArray(results.rounds)){
+    const flagged=results.rounds.filter(rd=>(rd.flagged_policies||[]).length);
+    if(flagged.length){ pass=false; reasons.push('White Circle flagged loop round(s): '+flagged.map(rd=>rd.round).join(', ')); }
+  }
+  return {pass, target, reasons};
+}
+
+// ---------- The retry ladder: exactly one change per retry ----------
+const PACK_PAIRS = {'python-debugging':'python-debugging-hard', 'python-debugging-hard':'python-debugging'};
+function planRetry(job){
+  const step=job.retriesUsed||0;
+  const cap=(job.gate && job.gate.retries!=null) ? job.gate.retries : 3;
+  if(step>=cap) return null;
+  const cfg={packIds: job.packIds.slice(), model: job.model, method: job.method, quant: job.quant,
+             amount: job.amount, seed: job.seed||20261203,
+             loop: JSON.parse(JSON.stringify(job.loop||{on:false, target:null, maxRounds:5}))};
+  let change=null;
+  if(step===0){
+    const total=job.packIds.reduce((a,id)=>{ const p=PACKS.find(x=>x.id===id); return a+(p?p.size:0); },0);
+    cfg.seed=cfg.seed+1;
+    cfg.amount = total>0 ? Math.min(Math.round(cfg.amount*1.5), total) : Math.round(cfg.amount*1.5);
+    change='new training rows — seed '+(job.seed||20261203)+' → '+cfg.seed+', amount '+job.amount+' → '+cfg.amount;
+  } else if(step===1){
+    if(!cfg.loop.on){
+      cfg.loop.on=true; cfg.loop.maxRounds=Math.max(cfg.loop.maxRounds||0, 3);
+      change='data strategy — hard-example emphasis: training loop switched on (mines the current adapter\'s failures from round 2), max rounds '+cfg.loop.maxRounds;
+    } else if((cfg.loop.maxRounds||0)<5){
+      cfg.loop.maxRounds=5;
+      change='data strategy — hard-example emphasis: loop max rounds raised to 5 for more mining rounds';
+    }
+    // if the loop is already on at 5 rounds this step has no honest change; fall through to the data swap below
+    if(!change){
+      const plan=planDataSwap(job, cfg);
+      if(!plan) return null;
+      change=plan.change; cfg.packIds=plan.packIds;
+    }
+  } else if(step===2){
+    const plan=planDataSwap(job, cfg);
+    if(!plan) return null;
+    change=plan.change; cfg.packIds=plan.packIds;
+  } else if(step===3){
+    if(job.method!=='lora' && job.method!=='qlora') return null;
+    cfg.method='dora';
+    if(job.method==='qlora') cfg.quant='4bit';
+    change='method step — '+job.method+' → dora';
+  }
+  if(!change) return null;
+  return {cfg, change, step: step+1};
+}
+function planDataSwap(job, cfg){
+  let swapped=false;
+  const newIds=cfg.packIds.map(id=>{ if(PACK_PAIRS[id]){ swapped=true; return PACK_PAIRS[id]; } return id; });
+  if(swapped) return {packIds:newIds, change:'different data — swapped pack edition ('+cfg.packIds.join(' + ')+' → '+newIds.join(' + ')+')'};
+  if(cfg.packIds.length>1){
+    const dropped=cfg.packIds[cfg.packIds.length-1];
+    return {packIds: cfg.packIds.slice(0,-1), change:'different data — dropped '+dropped+' from the mix'};
+  }
+  const first=PACKS.find(x=>x.id===cfg.packIds[0]);
+  const kindred=PACKS.find(x=>x.id!==cfg.packIds[0] && !x.custom && kindOf(x)===(first?kindOf(first):''));
+  if(!kindred) return null;
+  return {packIds: cfg.packIds.concat([kindred.id]), change:'different data — added the kindred pack '+kindred.name};
+}
+
+// ---------- Job lifecycle ----------
+function saveJobs(){
+  const slim=JC.jobs.map(j=>{ const c=Object.assign({}, j); delete c.modalPackage; delete c.results; return c; });
+  lsSet('mf_jobs', slim);
+}
+function saveReports(){ lsSet('mf_reports', JC.reports.slice(0,20)); }
+function jobById(id){ return JC.jobs.find(j=>j.id===id); }
+function resolveChain(job){
+  // a retry's verdict settles its ancestors (they sit in 'retrying')
+  let cur=job;
+  while(cur && cur.retryOf){
+    const parent=jobById(cur.retryOf);
+    if(!parent || parent.state!=='retrying') break;
+    parent.state=job.state;
+    parent.finishedAt=Date.now();
+    cur=parent;
+  }
+}
+function fileReport(job, results){
+  if(!results) return;
+  const rep={id:uid(), ts:Date.now(), jobName:job.name, state:job.state, report:results, adapterUrl:job.adapterUrl||null};
+  JC.reports.unshift(rep);
+  JC.reports=JC.reports.slice(0,20);
+  job.reportId=rep.id;
+  saveReports(); renderReportHistory();
+  alog('report', 'report for job "'+job.name+'" filed into the Report history ('+job.state+')');
+}
+function checkDrained(){
+  const open=JC.jobs.some(j=>!JC_DONE.includes(j.state));
+  if(JC.wasActive && !open){
+    notify('queue', 'Queue drained', 'Every queued job has finished. The factory is idle.', null);
+    alog('queue', 'queue drained — no queued or active jobs remain');
+  }
+  JC.wasActive=open;
+}
+function finishJob(job, passed, note){
+  job.state = passed ? 'passed' : 'failed-final';
+  job.finishedAt=Date.now();
+  job.failNote = passed ? '' : note;
+  resolveChain(job);
+  fileReport(job, job.results);
+  if(passed) notify('passed', 'Adapter passed — '+job.name, note+' The adapter is the deliverable; its report is filed in the Report history.', job.id);
+  else notify('failed-final', 'Job failed for good — '+job.name, note, job.id);
+  alog(passed?'passed':'failed-final', 'job "'+job.name+'" — '+note);
+  saveJobs(); renderJobs(); runnerTick(); checkDrained();
+}
+function gradeJob(job, results){
+  job.state='grading'; job.results=results; renderJobs();
+  const verdict=evaluateGate(job, results);
+  job.gateVerdict=verdict;
+  alog('grade', 'job "'+job.name+'": base '+pct3(results.base_score)+' → tuned '+pct3(results.tuned_score)+
+    ' — gate '+(verdict.pass?'PASS':'FAIL')+' ('+verdict.reasons.join('; ')+')');
+  if(verdict.pass){ finishJob(job, true, 'gate passed: '+verdict.reasons.join('; ')); return; }
+  const cap=(job.gate && job.gate.retries!=null) ? job.gate.retries : 3;
+  if((job.retriesUsed||0) < cap){
+    const plan=planRetry(job);
+    if(plan){
+      const rj={id:uid(), name: job.name.replace(/ \(retry \d+\)$/,'')+' (retry '+plan.step+')',
+        backend: job.backend, packIds: plan.cfg.packIds, model: plan.cfg.model, method: plan.cfg.method,
+        quant: plan.cfg.quant, amount: plan.cfg.amount, seed: plan.cfg.seed, loop: plan.cfg.loop,
+        gate: JSON.parse(JSON.stringify(job.gate)), state:'queued',
+        retriesUsed:(job.retriesUsed||0)+1, attempt:(job.attempt||1)+1, retryOf: job.id,
+        changeFromParent: plan.change, kernelSlug:null, kernelUser:null, adapterUrl:null,
+        results:null, gateVerdict:null, failNote:'', createdAt:Date.now(), finishedAt:null};
+      job.state='retrying';
+      JC.jobs.push(rj);
+      alog('retry', 'job "'+job.name+'" failed its gate. Retry '+plan.step+' created with exactly one change: '+plan.change);
+      notify('retry', 'Retry started — '+rj.name, 'One change: '+plan.change, rj.id);
+      saveJobs(); renderJobs(); runnerTick();
+      return;
+    }
+  }
+  finishJob(job, false, 'gate failed ('+verdict.reasons.join('; ')+') and no retry remains');
+}
+function cancelJob(job, silent){
+  stopPoll(job);
+  if(JC_DONE.includes(job.state)) return;
+  job.state='cancelled'; job.finishedAt=Date.now();
+  resolveChain(job);
+  if(!silent) alog('cancel', 'job "'+job.name+'" cancelled'+(job.kernelSlug?' — the run itself continues in the user\'s Kaggle; this page stopped watching it':''));
+  saveJobs(); renderJobs(); runnerTick(); checkDrained();
+}
+
+// ---------- Kaggle dispatch / poll / results ----------
+function kaggleAuth(){ return 'Basic '+btoa(JC.creds.kgUser+':'+JC.creds.kgKey); }
+async function dispatchKaggle(job){
+  job.state='dispatching'; renderJobs();
+  const {kgUser, kgKey}=JC.creds;
+  if(!kgUser || !kgKey){
+    job.state='queued'; renderJobs();
+    alog('dispatch-blocked', 'job "'+job.name+'" is at the front of the queue but no Kaggle credentials are saved — add them under Shared credentials and it will dispatch itself');
+    return;
+  }
+  try{
+    const packObjs=job.packIds.map(id=>PACKS.find(x=>x.id===id)).filter(Boolean);
+    if(!packObjs.length) throw new Error('none of the job\'s packs exist anymore');
+    const total=packObjs.reduce((a,p)=>a+(p.size||0),0);
+    const amount= total>0 ? Math.min(job.amount, total) : job.amount;
+    const nbTxt=await personalizedNotebookFor({packObjs, model:job.model, quant:job.quant, method:job.method, amount,
+      seed: job.seed||20261203, loop: job.loop||{on:false,target:null,maxRounds:5},
+      hfToken: JC.creds.hfToken, wcKey: JC.creds.wcKey, wcEnv: JC.creds.wcEnv});
+    job.wcExpected=!!(JC.creds.wcKey && JC.creds.wcEnv);
+    const slug=(packObjs.length>1 ? 'model-factory-mix' : 'model-factory-'+packObjs[0].id)+'-jc-'+job.id.slice(0,6);
+    const r=await fetch('https://www.kaggle.com/api/v1/kernels/push', {
+      method:'POST', headers:{Authorization: kaggleAuth(), 'Content-Type':'application/json'},
+      body: JSON.stringify({slug: kgUser+'/'+slug, title:'Model Factory — '+job.name, newTitle:'Model Factory — '+job.name, text: nbTxt,
+        language:'python', kernelType:'notebook', kernel_type:'notebook', isPrivate:true,
+        enableGpu:true, enable_gpu:true, enableInternet:true, enable_internet:true,
+        categoryIds:[], datasetDataSources:[], kernelDataSources:[], modelDataSources:[], competitionDataSources:[]})
+    });
+    let j={}; try{ j=await r.json(); }catch(e){}
+    if(!r.ok || j.hasError) throw new Error('Kaggle answered: '+(j.error||('HTTP '+r.status)));
+    job.kernelSlug=slug; job.kernelUser=kgUser; job.state='running'; job.startedAt=Date.now();
+    alog('dispatch', 'job "'+job.name+'" dispatched to Kaggle as '+kgUser+'/'+slug+' ('+amount+' rows, '+job.method+', loop '+(job.loop&&job.loop.on?'on':'off')+')');
+    saveJobs(); renderJobs(); startPoll(job);
+  }catch(e){
+    finishJob(job, false, 'dispatch failed: '+e.message);
+  }
+}
+function startPoll(job){
+  stopPoll(job);
+  JC.pollers[job.id]=setInterval(()=>pollOnce(job), 45000);
+}
+function stopPoll(job){ if(JC.pollers[job.id]){ clearInterval(JC.pollers[job.id]); delete JC.pollers[job.id]; } }
+async function pollOnce(job){
+  if(!jobById(job.id) || job.state!=='running'){ stopPoll(job); return; }
+  if(!JC.creds.kgUser || !JC.creds.kgKey) return;
+  try{
+    const r=await fetch('https://www.kaggle.com/api/v1/kernels/status?userName='+encodeURIComponent(job.kernelUser)+'&kernelSlug='+encodeURIComponent(job.kernelSlug), {headers:{Authorization: kaggleAuth()}});
+    if(!r.ok){ alog('poll', 'job "'+job.name+'": status check HTTP '+r.status+' — will keep trying'); return; }
+    const j=await r.json();
+    const st=(j.status||'').toLowerCase();
+    if(st.includes('complete')){ stopPoll(job); await pullResults(job); }
+    else if(st.includes('error') || st.includes('cancel')){
+      stopPoll(job);
+      job.results=null;
+      finishJob(job, false, 'the Kaggle run ended with status '+j.status+(j.failureMessage?' — '+j.failureMessage:'')+' before producing results');
+    }
+  }catch(e){ /* transient — keep polling */ }
+}
+async function pullResults(job){
+  job.state='grading'; renderJobs();
+  try{
+    const lr=await fetch('https://www.kaggle.com/api/v1/kernels/output?userName='+encodeURIComponent(job.kernelUser)+'&kernelSlug='+encodeURIComponent(job.kernelSlug), {headers:{Authorization: kaggleAuth()}});
+    if(!lr.ok) throw new Error('output list HTTP '+lr.status);
+    const lj=await lr.json();
+    const files=lj.files||lj.outputFiles||[];
+    const f=files.find(x=>((x.fileName||x.file_name||'')==='results.json'));
+    if(!f) throw new Error('results.json is not in the kernel output');
+    let results=null;
+    const url=f.url||f.downloadUrl||f.fileUrl;
+    if(url){ const rr=await fetch(url); if(!rr.ok) throw new Error('results download HTTP '+rr.status); results=await rr.json(); }
+    else {
+      const rr=await fetch('https://www.kaggle.com/api/v1/kernels/output/download?userName='+encodeURIComponent(job.kernelUser)+'&kernelSlug='+encodeURIComponent(job.kernelSlug)+'&fileName=results.json', {headers:{Authorization: kaggleAuth()}});
+      if(!rr.ok) throw new Error('results download HTTP '+rr.status);
+      results=await rr.json();
+    }
+    job.adapterUrl='https://www.kaggle.com/code/'+job.kernelUser+'/'+job.kernelSlug;
+    alog('results', 'job "'+job.name+'": results.json pulled from the kernel output; the adapter lives in that notebook\'s output');
+    gradeJob(job, results);
+  }catch(e){
+    job.results=null;
+    finishJob(job, false, 'the run completed but results could not be pulled: '+e.message);
+  }
+}
+
+// ---------- Modal jobs: generated package, honestly labelled ----------
+async function buildModalPackage(job){
+  const res=await fetch('assets/modal_app.py');
+  let txt=await res.text();
+  const packObjs=job.packIds.map(id=>PACKS.find(x=>x.id===id)).filter(Boolean);
+  const single=(packObjs.length===1 && !packObjs[0].custom && !packObjs[0].hf) ? packObjs[0] : null;
+  txt=txt.split('__PACK_BASE_URL__').join(location.origin);
+  if(single) txt=txt.replace('PACK_ID = os.environ.get("PACK_ID", "python-debugging")', 'PACK_ID = os.environ.get("PACK_ID", "'+single.id+'")');
+  txt=txt.replace('BASE_MODEL = os.environ.get("BASE_MODEL", "Qwen/Qwen2.5-3B-Instruct")', 'BASE_MODEL = os.environ.get("BASE_MODEL", "'+job.model+'")');
+  txt=txt.replace('AMOUNT = int(os.environ.get("AMOUNT", "400"))', 'AMOUNT = int(os.environ.get("AMOUNT", "'+job.amount+'"))');
+  txt=txt.replace('QUANT = os.environ.get("QUANT", "bf16")', 'QUANT = os.environ.get("QUANT", "'+job.quant+'")');
+  const header='# Job Center package for job "'+job.name+'" — config baked in by Model Factory.\n'
+    +'# This app covers site-hosted packs with the standard training path. Hugging Face packs,\n'
+    +'# custom (inline) packs, other methods, and the training loop run through the Kaggle path.\n';
+  return header+txt;
+}
+async function dispatchModal(job){
+  job.state='dispatching'; renderJobs();
+  try{
+    job.modalPackage=await buildModalPackage(job);
+    job.state='ready';
+    alog('dispatch', 'job "'+job.name+'": Modal package generated with the job config baked in — marked ready to launch (there is no honest in-browser Modal dispatch)');
+  }catch(e){
+    finishJob(job, false, 'could not generate the Modal package: '+e.message);
+    return;
+  }
+  saveJobs(); renderJobs(); runnerTick(); checkDrained();
+}
+function downloadModalPackage(job){
+  const go=(txt)=>{
+    const blob=new Blob([txt], {type:'text/x-python'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='modal_app.py'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  if(job.modalPackage) go(job.modalPackage);
+  else buildModalPackage(job).then(t=>{ job.modalPackage=t; go(t); });
+}
+
+// ---------- The runner ----------
+function activeCount(){ return JC.jobs.filter(j=>JC_ACTIVE.includes(j.state)).length; }
+function runnerTick(){
+  let act=activeCount();
+  for(const job of JC.jobs){
+    if(act>=2) break;
+    if(job.state==='queued'){ act++; if(job.backend==='modal') dispatchModal(job); else dispatchKaggle(job); }
+  }
+  updateQueueSummary(); updateBell();
+}
+function updateQueueSummary(){
+  const el=document.getElementById('queueSummary'); if(!el) return;
+  if(!JC.jobs.length){ el.textContent='No jobs queued.'; return; }
+  const counts={};
+  JC.jobs.forEach(j=>{ counts[j.state]=(counts[j.state]||0)+1; });
+  const open=JC.jobs.filter(j=>!JC_DONE.includes(j.state));
+  const hours=open.reduce((a,j)=>a+jobEstMins(j),0)/60;
+  el.textContent=JC.jobs.length+' job(s): '+Object.keys(counts).map(k=>counts[k]+' '+k).join(' · ')+
+    '. Expected GPU time for open jobs: ~'+hours.toFixed(1)+' h (estimate from the Create wizard\'s timer; loop jobs counted at their max rounds). Concurrency: 2.';
+}
+async function reconcile(){
+  const pending=JC.jobs.filter(j=>JC_ACTIVE.includes(j.state) && j.backend==='kaggle' && j.kernelSlug);
+  if(!pending.length) return;
+  if(!JC.creds.kgUser || !JC.creds.kgKey){
+    alog('reconcile', pending.length+' in-flight job(s) were left mid-run, but no Kaggle credentials are saved — add them under Shared credentials to resume watching');
+    return;
+  }
+  for(const job of pending){
+    try{
+      const r=await fetch('https://www.kaggle.com/api/v1/kernels/status?userName='+encodeURIComponent(job.kernelUser||JC.creds.kgUser)+'&kernelSlug='+encodeURIComponent(job.kernelSlug), {headers:{Authorization: kaggleAuth()}});
+      if(!r.ok){ alog('reconcile', 'job "'+job.name+'": reconcile check HTTP '+r.status+' — left as '+job.state); continue; }
+      const j=await r.json();
+      const st=(j.status||'').toLowerCase();
+      alog('reconcile', 'job "'+job.name+'": Kaggle says '+j.status);
+      if(st.includes('complete')){ await pullResults(job); }
+      else if(st.includes('error') || st.includes('cancel')){ job.results=null; finishJob(job, false, 'the Kaggle run ended with status '+j.status+' while the page was closed'); }
+      else { job.state='running'; startPoll(job); }
+    }catch(e){
+      alog('reconcile', 'job "'+job.name+'": reconcile failed ('+e.message+') — left as '+job.state);
+    }
+  }
+  saveJobs(); renderJobs();
+}
+
+// ---------- Queue rendering + form ----------
+function jobConfigLine(job){
+  const names=job.packIds.map(id=>{ const p=PACKS.find(x=>x.id===id); return p?p.name:id; }).join(' + ');
+  return esc(names)+' · '+esc(job.model)+' · '+esc(job.method)+' · '+esc(job.quant)+' · '+job.amount+' rows · seed '+job.seed+
+    (job.loop&&job.loop.on ? ' · loop on (max '+job.loop.maxRounds+' rounds'+(job.loop.target!=null?', target '+job.loop.target:'')+')' : ' · loop off')+
+    ' · backend: '+job.backend;
+}
+function jobGateLine(job){
+  const g=job.gate||{};
+  return 'Gate: '+(g.mode==='absolute' ? 'tuned score >= '+(g.target!=null?g.target:'—') : 'tuned >= base + '+(g.delta!=null?g.delta:0.02))+
+    ' and White Circle clean when graded · retries left: '+Math.max(0,(g.retries!=null?g.retries:3)-(job.retriesUsed||0))+' of '+(g.retries!=null?g.retries:3);
+}
+function renderJobs(){
+  const el=document.getElementById('jobList'); if(!el) return;
+  if(!JC.jobs.length){ el.innerHTML='<p class="note">The queue is empty. Add a job and the runner starts on its own.</p>'; updateQueueSummary(); return; }
+  el.innerHTML=JC.jobs.map((job,i)=>{
+    const packObjs=job.packIds.map(id=>PACKS.find(x=>x.id===id)).filter(Boolean);
+    const pay=inlinePayloadSize(packObjs);
+    let extra='';
+    if(job.changeFromParent) extra+='<div class="note">Retry of a failed gate — one change: '+esc(job.changeFromParent)+'</div>';
+    if(job.gateVerdict) extra+='<div class="note">Gate: <strong>'+(job.gateVerdict.pass?'PASS':'FAIL')+'</strong> — '+esc(job.gateVerdict.reasons.join('; '))+'</div>';
+    if(job.results) extra+='<div class="note">Result: base '+pct3(job.results.base_score)+' → tuned '+pct3(job.results.tuned_score)+(job.results.whitecircle&&!job.results.whitecircle.error?' · White Circle tuned '+pct3(job.results.whitecircle.tuned_score):'')+'</div>';
+    if(job.failNote) extra+='<div class="note">'+esc(job.failNote)+'</div>';
+    if(pay>0) extra+='<div class="note">Custom pack data rides inside this job\'s notebook: ~'+Math.round(pay/1024)+' KB inline.'+(pay>JC_PAYLOAD_WARN?' <strong>Over the ~2 MB comfort line — expect slow notebook pushes; consider fewer rows.</strong>':'')+'</div>';
+    if(job.backend==='modal' && job.state==='ready') extra+='<div class="note"><strong>Ready to launch.</strong> Modal has no in-browser dispatch, so this job is a generated package: download it, then run <code>modal run modal_app.py</code> under your own Modal login. When it finishes, attach its results.json here and the gate grades it like any other job.</div>';
+    if(job.backend==='modal' && job.state==='running') extra+='<div class="note">Marked running under your Modal. Attach results.json when the run finishes and the gate will grade it.</div>';
+    if(job.adapterUrl) extra+='<div class="note">Adapter / run: <a href="'+esc(job.adapterUrl)+'" target="_blank" rel="noopener">'+esc(job.adapterUrl)+'</a></div>';
+    const btns=[];
+    if(!JC_DONE.includes(job.state) && job.state!=='retrying') btns.push('<button type="button" class="cta secondary" data-act="cancel">Cancel</button>');
+    if(job.state==='queued') btns.push('<button type="button" class="cta secondary" data-act="edit">Edit</button>');
+    if(job.backend==='modal' && (job.state==='ready'||job.state==='running')) btns.push('<button type="button" class="cta secondary" data-act="dlpkg">Download package</button>');
+    if(job.backend==='modal' && job.state==='ready') btns.push('<button type="button" class="cta secondary" data-act="markrun">Mark running</button>');
+    if(job.backend==='modal' && (job.state==='ready'||job.state==='running')) btns.push('<button type="button" class="cta secondary" data-act="attach">Attach results.json</button>');
+    if(job.reportId) btns.push('<button type="button" class="cta secondary" data-act="report">View report</button>');
+    btns.push('<button type="button" class="cta secondary" data-act="up">↑</button>');
+    btns.push('<button type="button" class="cta secondary" data-act="down">↓</button>');
+    btns.push('<button type="button" class="cta secondary" data-act="dup">Duplicate</button>');
+    if(JC_DONE.includes(job.state) || job.state==='queued') btns.push('<button type="button" class="cta secondary" data-act="remove">Remove</button>');
+    return `<div class="jobrow" data-job="${job.id}">
+      <div class="jhead"><span class="jname">${esc(job.name)}</span><span class="stbadge ${job.state}">${job.state}</span><span class="note">attempt ${job.attempt||1} · ~${jobEstMins(job)} min</span></div>
+      <div class="note" style="margin-top:4px">${jobConfigLine(job)}</div>
+      <div class="note">${jobGateLine(job)}</div>
+      ${extra}
+      <div class="jbtns">${btns.join('')}</div>
+    </div>`;
+  }).join('');
+  updateQueueSummary(); updateBell();
+}
+function moveJob(job, dir){
+  const i=JC.jobs.indexOf(job); const j=i+dir;
+  if(j<0 || j>=JC.jobs.length) return;
+  JC.jobs.splice(i,1); JC.jobs.splice(j,0,job);
+  saveJobs(); renderJobs();
+}
+function removeJob(job){
+  stopPoll(job);
+  JC.jobs=JC.jobs.filter(j=>j.id!==job.id);
+  if(job.retryOf){
+    const parent=jobById(job.retryOf);
+    if(parent && parent.state==='retrying'){ parent.state='failed-final'; parent.failNote='its retry was removed from the queue'; parent.finishedAt=Date.now(); }
+  }
+  alog('queue', 'job "'+job.name+'" removed from the queue');
+  saveJobs(); renderJobs(); runnerTick(); checkDrained();
+}
+function duplicateJob(job){
+  const c=JSON.parse(JSON.stringify(job));
+  c.id=uid(); c.name=job.name+' copy'; c.state='queued';
+  c.kernelSlug=null; c.kernelUser=null; c.adapterUrl=null; c.results=null; c.gateVerdict=null;
+  c.failNote=''; c.retryOf=null; c.retriesUsed=0; c.attempt=1; c.changeFromParent=null; c.reportId=null;
+  delete c.modalPackage;
+  JC.jobs.splice(JC.jobs.indexOf(job)+1, 0, c);
+  alog('queue', 'job duplicated: "'+c.name+'"');
+  saveJobs(); renderJobs(); runnerTick();
+}
+let formJobId=null;
+function openJobForm(existing, prefill){
+  const wrap=document.getElementById('jobFormWrap'); if(!wrap) return;
+  const d=existing || prefill || {name:'', backend:'kaggle', packIds:['python-debugging'], model:'Qwen/Qwen2.5-3B-Instruct',
+    method:'lora', quant:'4bit', amount:400, seed:20261203, loop:{on:false, target:null, maxRounds:5},
+    gate:{mode:'delta', delta:0.02, target:null, retries:3}};
+  formJobId=existing ? existing.id : null;
+  const modelOpts=MODEL_GROUPS.map(g=>'<optgroup label="'+esc(g.label)+'">'+g.models.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===d.model?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</optgroup>').join('');
+  const methodOpts=METHODS.map(m=>'<option value="'+m.id+'"'+(m.id===d.method?' selected':'')+'>'+esc(m.name)+'</option>').join('');
+  const quantOpts=QUANTS.map(q=>'<option value="'+q.id+'"'+(q.id===d.quant?' selected':'')+'>'+esc(q.name)+'</option>').join('');
+  const packChecks=PACKS.map(p=>'<label class="chip" style="cursor:pointer"><input type="checkbox" class="jfPack" value="'+esc(p.id)+'"'+(d.packIds.includes(p.id)?' checked':'')+'> '+esc(p.name)+'</label>').join('');
+  wrap.innerHTML=`<div class="jobbox"><strong>${existing?'Edit job':'New job'}</strong>
+    <div class="fgrid">
+      <div class="fld"><label for="jfName">Job name</label><input id="jfName" value="${esc(d.name)}" placeholder="Name this job"></div>
+      <div class="fld"><label for="jfBackend">Backend</label><select id="jfBackend"><option value="kaggle"${d.backend==='kaggle'?' selected':''}>Kaggle (dispatched from this page)</option><option value="modal"${d.backend==='modal'?' selected':''}>Modal (generated package)</option></select></div>
+      <div class="fld"><label for="jfModel">Starting model</label><select id="jfModel">${modelOpts}</select></div>
+      <div class="fld"><label for="jfMethod">Method</label><select id="jfMethod">${methodOpts}</select></div>
+      <div class="fld"><label for="jfQuant">Precision</label><select id="jfQuant">${quantOpts}</select></div>
+      <div class="fld"><label for="jfAmount">Training rows (amount)</label><input id="jfAmount" type="number" min="10" step="10" value="${d.amount}"></div>
+      <div class="fld"><label for="jfSeed">Seed</label><input id="jfSeed" type="number" value="${d.seed||20261203}"></div>
+      <div class="fld"><label for="jfLoopOn">Training loop</label><select id="jfLoopOn"><option value="off"${!(d.loop&&d.loop.on)?' selected':''}>Off — single pass</option><option value="on"${d.loop&&d.loop.on?' selected':''}>On — recursive rounds</option></select></div>
+      <div class="fld"><label for="jfLoopRounds">Loop max rounds (1–5)</label><input id="jfLoopRounds" type="number" min="1" max="5" value="${(d.loop&&d.loop.maxRounds)||5}"></div>
+      <div class="fld"><label for="jfLoopTarget">Loop target score (blank = none)</label><input id="jfLoopTarget" type="number" min="0" max="1" step="0.01" value="${d.loop&&d.loop.target!=null?d.loop.target:''}"></div>
+      <div class="fld"><label for="jfGateMode">Pass gate</label><select id="jfGateMode"><option value="delta"${d.gate.mode==='delta'?' selected':''}>Tuned beats base by at least…</option><option value="absolute"${d.gate.mode==='absolute'?' selected':''}>Tuned reaches an absolute score…</option></select></div>
+      <div class="fld"><label for="jfGateDelta">Gate margin over base</label><input id="jfGateDelta" type="number" min="0" max="0.5" step="0.005" value="${d.gate.delta!=null?d.gate.delta:0.02}"></div>
+      <div class="fld"><label for="jfGateTarget">Gate absolute target</label><input id="jfGateTarget" type="number" min="0" max="1" step="0.01" value="${d.gate.target!=null?d.gate.target:''}"></div>
+      <div class="fld"><label for="jfRetries">Max retries on gate failure</label><input id="jfRetries" type="number" min="0" max="3" value="${d.gate.retries!=null?d.gate.retries:3}"></div>
+    </div>
+    <div style="margin-top:12px"><div class="label" style="font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:'Geist Mono',monospace">Packs</div>
+    <div class="packchecks" id="jfPacks">${packChecks}</div>
+    <p class="note" id="jfPayWarn" style="margin-top:8px"></p></div>
+    <div class="jbtns"><button type="button" class="cta" id="jfSave">${existing?'Save changes':'Add to queue'}</button>
+    <button type="button" class="cta secondary" id="jfCancel">Cancel</button></div>
+  </div>`;
+  const warn=()=>{
+    const ids=[...wrap.querySelectorAll('.jfPack')].filter(c=>c.checked).map(c=>c.value);
+    const objs=ids.map(id=>PACKS.find(x=>x.id===id)).filter(Boolean);
+    const pay=inlinePayloadSize(objs);
+    document.getElementById('jfPayWarn').innerHTML = pay>0
+      ? 'Custom pack data rides inside the job notebook: ~'+Math.round(pay/1024)+' KB inline.'+(pay>JC_PAYLOAD_WARN?' <strong>That is over the ~2 MB comfort line — expect slow notebook pushes; consider generating fewer rows.</strong>':'')
+      : '';
+  };
+  wrap.querySelectorAll('.jfPack').forEach(c=>c.addEventListener('change', warn));
+  warn();
+  document.getElementById('jfCancel').addEventListener('click', ()=>{ wrap.innerHTML=''; formJobId=null; });
+  document.getElementById('jfSave').addEventListener('click', ()=>{
+    const packIds=[...wrap.querySelectorAll('.jfPack')].filter(c=>c.checked).map(c=>c.value);
+    if(!packIds.length){ alert('Pick at least one pack.'); return; }
+    const lt=document.getElementById('jfLoopTarget').value;
+    const gt=document.getElementById('jfGateTarget').value;
+    const cfg={name: document.getElementById('jfName').value.trim() || (PACKS.find(p=>p.id===packIds[0])||{}).name+' job',
+      backend: document.getElementById('jfBackend').value, packIds,
+      model: document.getElementById('jfModel').value, method: document.getElementById('jfMethod').value,
+      quant: document.getElementById('jfQuant').value,
+      amount: Math.max(10, +document.getElementById('jfAmount').value||400),
+      seed: +document.getElementById('jfSeed').value||20261203,
+      loop: {on: document.getElementById('jfLoopOn').value==='on',
+             maxRounds: Math.min(5, Math.max(1, +document.getElementById('jfLoopRounds').value||5)),
+             target: lt===''? null : +lt},
+      gate: {mode: document.getElementById('jfGateMode').value,
+             delta: +document.getElementById('jfGateDelta').value||0.02,
+             target: gt===''? null : +gt,
+             retries: Math.min(3, Math.max(0, +document.getElementById('jfRetries').value||0))}};
+    if(formJobId){
+      const job=jobById(formJobId);
+      if(job) Object.assign(job, cfg);
+      alog('queue', 'job "'+cfg.name+'" edited before dispatch');
+    } else {
+      const job=Object.assign({id:uid(), state:'queued', retriesUsed:0, attempt:1, retryOf:null,
+        changeFromParent:null, kernelSlug:null, kernelUser:null, adapterUrl:null, results:null,
+        gateVerdict:null, failNote:'', createdAt:Date.now(), finishedAt:null}, cfg);
+      JC.jobs.push(job);
+      alog('queue', 'job added: "'+job.name+'" ('+jobConfigLine(job)+')');
+    }
+    wrap.innerHTML=''; formJobId=null;
+    saveJobs(); renderJobs(); runnerTick();
+  });
+}
+function prefillFromCreate(){
+  return {name: packLabel()+' on '+(modelById(sel.model)?modelById(sel.model).name:sel.model),
+    backend: sel.compute==='modal' ? 'modal' : 'kaggle',
+    packIds: sel.packs.slice(), model: sel.model, method: sel.method, quant: sel.quant,
+    amount: effAmount(), seed: 20261203, loop:{on:false, target:null, maxRounds:5},
+    gate:{mode:'delta', delta:0.02, target:null, retries:3}};
+}
+
+// ---------- Reports inbox ----------
+function renderReportHistory(){
+  const el=document.getElementById('reportHistory'); if(!el) return;
+  if(!JC.reports.length){ el.innerHTML='<p class="note">No filed reports yet.</p>'; return; }
+  el.innerHTML=JC.reports.map(rp=>`<div class="histrow"><strong>${esc(rp.jobName)}</strong>
+    <span class="stbadge ${rp.state}">${esc(rp.state)}</span>
+    <span class="note">${new Date(rp.ts).toLocaleString()} · base ${pct3(rp.report.base_score)} → tuned ${pct3(rp.report.tuned_score)}</span>
+    ${rp.adapterUrl?`<a href="${esc(rp.adapterUrl)}" target="_blank" rel="noopener">adapter / run</a>`:''}
+    <button type="button" class="cta secondary" data-view-report="${rp.id}">View report</button></div>`).join('');
+  el.querySelectorAll('[data-view-report]').forEach(b=>b.addEventListener('click', ()=>{
+    const rp=JC.reports.find(x=>x.id===b.dataset.viewReport);
+    if(rp){ document.getElementById('reportBody').innerHTML=reportHTML(rp.report, 'Report — '+rp.jobName); switchView('report'); }
+  }));
+}
+async function importFlagship(){
+  if(JC.reports.some(r=>r.jobName==='Flagship — Python Debugging')){ switchView('report'); return; }
+  try{
+    const res=await fetch('data/python-debugging/report.json');
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const r=await res.json();
+    JC.reports.unshift({id:uid(), ts:Date.now(), jobName:'Flagship — Python Debugging', state:'passed', report:r,
+      adapterUrl:'https://www.kaggle.com/code/aeeeeeeee/model-factory-python-debugging-flagship'});
+    saveReports(); renderReportHistory();
+    alog('report', 'flagship report imported into the Report history');
+  }catch(e){ alog('report', 'flagship import failed: '+e.message); }
+}
+
+// ---------- Synthetic data generation (user's own keys; mocked in tests) ----------
+const SYN_KINDS = {
+  debugging: {label:'Code'}, instruction: {label:'Instruction'}, chat: {label:'Chat'},
+  qa: {label:'Question answering'}, classification: {label:'Classification'},
+  summarization: {label:'Summarization'}, generic: {label:'Instruction'}
+};
+function synTemplate(kind){
+  const head='You are a synthetic-data generator building a training pack. Specialty: {specialty}.\nProduce exactly {count} NEW, distinct rows. Return ONLY a JSON array — no prose, no markdown fences.\n';
+  if(kind==='debugging')
+    return head+'Each element: {"task": "one sentence saying what the function should do", "buggy": "a complete Python function with one realistic bug", "fixed": "the corrected function", "tests": ["assert ...", "assert ..."], "category": "short bug category"}.\nRules: the buggy code must fail at least one of its own tests; the fixed code must pass all of them; vary names, inputs and bug types; include edge cases in the tests.';
+  const shapes={
+    instruction: 'Each element: {"prompt": "an instruction to perform a task in the specialty", "completion": "a correct, complete response to it"}.',
+    chat: 'Each element: {"prompt": "a user message in a conversation about the specialty", "completion": "the assistant\'s helpful reply"}.',
+    qa: 'Each element: {"prompt": "a question about the specialty, with any context it needs inside the prompt", "completion": "the correct, self-contained answer"}.',
+    classification: 'Each element: {"prompt": "a short text to classify, ending with the list of allowed labels", "completion": "exactly one of the allowed labels, nothing else"}.',
+    summarization: 'Each element: {"prompt": "Summarize the following text:\\n<an original short text in the specialty>", "completion": "a faithful, shorter summary of that text"}.',
+    generic: 'Each element: {"prompt": "a prompt in the specialty", "completion": "the ideal response to it"}.'
+  };
+  return head+(shapes[kind]||shapes.generic)+'\nRules: vary topics, wording and difficulty; no duplicates; completions must be correct.';
+}
+async function linkupSearch(q, key){
+  const r=await fetch('https://api.linkup.so/v1/search', {method:'POST',
+    headers:{Authorization:'Bearer '+key, 'Content-Type':'application/json'},
+    body: JSON.stringify({q, depth:'standard'})});
+  if(!r.ok) throw new Error('Linkup HTTP '+r.status);
+  const j=await r.json();
+  const arr=j.results||j.data||[];
+  return arr.slice(0,5).map(x=>({title:(x.title||x.name||'').toString(),
+    url:(x.url||'').toString(),
+    snippet:(x.content||x.snippet||x.text||'').toString().slice(0,600)}));
+}
+function parseRowArray(text){
+  if(!text) return [];
+  let t=String(text).trim().replace(/^```(?:json)?/, '').replace(/```$/, '').trim();
+  const a=t.indexOf('['), b=t.lastIndexOf(']');
+  if(a<0 || b<=a) return [];
+  try{ const v=JSON.parse(t.slice(a, b+1)); return Array.isArray(v)? v : []; }catch(e){ return []; }
+}
+async function synCallBatch(provider, cfg, promptText){
+  let url, headers, body, extract;
+  if(provider==='anthropic'){
+    url='https://api.anthropic.com/v1/messages';
+    headers={'x-api-key': cfg.key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true', 'Content-Type':'application/json'};
+    body={model: cfg.model, max_tokens: 4096, messages:[{role:'user', content: promptText}]};
+    extract=j=> (j.content||[]).map(b=>b.text||'').join('');
+  } else if(provider==='gemini'){
+    url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model)+':generateContent?key='+encodeURIComponent(cfg.key);
+    headers={'Content-Type':'application/json'};
+    body={contents:[{parts:[{text: promptText}]}]};
+    extract=j=> { const c=(j.candidates||[])[0]; return c&&c.content ? (c.content.parts||[]).map(p=>p.text||'').join('') : ''; };
+  } else {
+    url = provider==='openai' ? 'https://api.openai.com/v1/chat/completions'
+        : provider==='openrouter' ? 'https://openrouter.ai/api/v1/chat/completions'
+        : (cfg.base||'').replace(/\/$/, '')+'/chat/completions';
+    headers={Authorization:'Bearer '+cfg.key, 'Content-Type':'application/json'};
+    body={model: cfg.model, messages:[{role:'user', content: promptText}]};
+    extract=j=> { const c=(j.choices||[])[0]; return c&&c.message ? (c.message.content||'') : ''; };
+  }
+  const r=await fetch(url, {method:'POST', headers, body: JSON.stringify(body)});
+  if(!r.ok) throw new Error('provider HTTP '+r.status);
+  const j=await r.json();
+  return parseRowArray(extract(j));
+}
+function normalizeSynRow(raw, kind){
+  if(!raw || typeof raw!=='object') return null;
+  if(kind==='debugging'){
+    const buggy=(raw.buggy||'').toString(), fixed=(raw.fixed||'').toString(), task=(raw.task||raw.description||'').toString();
+    if(!buggy || !fixed || !task || !Array.isArray(raw.tests) || !raw.tests.length) return null;
+    return {messages:[{role:'user', content:'Fix the bug in this Python code:\n\n```python\n'+buggy+'\n```\n\nThe code should: '+task},
+                      {role:'assistant', content:'```python\n'+fixed+'\n```'}],
+            tests: raw.tests.map(String), buggy, fixed, reference: fixed, category:(raw.category||'synthetic').toString()};
+  }
+  const prompt=(raw.prompt||raw.question||raw.instruction||'').toString();
+  const completion=(raw.completion||raw.answer||raw.response||raw.output||'').toString();
+  if(!prompt || !completion) return null;
+  return {messages:[{role:'user', content: prompt}, {role:'assistant', content: completion}],
+          reference: completion, category: kind};
+}
+function qualityGate(rows, kind){
+  const kept=[];
+  const dropped={schema:0, duplicate:0, nearDuplicate:0, length:0};
+  const seen=new Set(), seenNear=new Set();
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  for(const row of rows){
+    const msgs=row&&row.messages;
+    if(!Array.isArray(msgs) || msgs.length<2 || msgs[0].role!=='user' || msgs[1].role!=='assistant' ||
+       typeof msgs[0].content!=='string' || typeof msgs[1].content!=='string' || !msgs[0].content || !msgs[1].content){ dropped.schema++; continue; }
+    if(kind==='debugging' && (!Array.isArray(row.tests) || !row.tests.length || !row.buggy || !row.fixed)){ dropped.schema++; continue; }
+    const p=msgs[0].content, c=msgs[1].content;
+    if(p.length<10 || p.length>4000 || c.length<1 || c.length>8000){ dropped.length++; continue; }
+    const np=norm(p);
+    if(seen.has(np)){ dropped.duplicate++; continue; }
+    const near=np.slice(0, 80);
+    if(seenNear.has(near)){ dropped.nearDuplicate++; continue; }
+    seen.add(np); seenNear.add(near);
+    kept.push(row);
+  }
+  return {kept, dropped, totalIn: rows.length};
+}
+function renderSynGate(gate, sources){
+  const el=document.getElementById('synGate'); if(!el) return;
+  const d=gate.dropped;
+  el.innerHTML='<div class="jobbox"><strong>Quality gate</strong><p class="note" style="margin-top:6px">Kept <strong>'+gate.kept.length+'</strong> of '+gate.totalIn+
+    ' rows. Dropped: '+d.schema+' schema, '+d.duplicate+' duplicates, '+d.nearDuplicate+' near-duplicates, '+d.length+' length. '+
+    'Code rows are not executed here — execution happens on the held-out test inside the training run.</p>'+
+    (sources&&sources.length ? '<p class="note" style="margin-top:6px">Grounding sources (web search by Linkup):<br>'+
+      sources.map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title||s.url)+'</a>').join('<br>')+'</p>' : '')+
+    '</div>';
+}
+let synAbort=false, synRunning=false;
+async function runGeneration(){
+  if(synRunning) return;
+  const provider=document.getElementById('synProvider').value;
+  const key=document.getElementById('synKey').value.trim();
+  const model=document.getElementById('synModel').value.trim();
+  const kind=document.getElementById('synKind').value;
+  const specialty=document.getElementById('synSpec').value.trim();
+  const name=document.getElementById('synName').value.trim() || ('Generated — '+(specialty||kind));
+  const target=Math.min(2000, Math.max(10, +document.getElementById('synCount').value||200));
+  const status=t=>{ document.getElementById('synStatus').textContent=t; };
+  if(!key){ status('Paste your provider API key first — it is kept only in this browser and sent only to that provider.'); return; }
+  if(!model){ status('Name the model to generate with.'); return; }
+  synRunning=true; synAbort=false;
+  document.getElementById('synGo').disabled=true;
+  document.getElementById('synCancel').style.display='';
+  document.getElementById('synProgWrap').style.display='';
+  const prog=document.getElementById('synProg');
+  prog.style.width='0%';
+  let groundingText='', sources=[];
+  if(document.getElementById('synGround').checked){
+    if(JC.creds.linkupKey){
+      status('Grounding: searching the web with Linkup…');
+      try{
+        sources=await linkupSearch(specialty||name, JC.creds.linkupKey);
+        if(sources.length){
+          groundingText='\n\nGrounding from web search (Linkup) — use these sources for facts, names, and realistic detail:\n'+
+            sources.map(s=>'- '+s.title+' ('+s.url+'): '+s.snippet).join('\n');
+          alog('synthetic', 'Linkup grounding for "'+(specialty||name)+'": '+sources.length+' sources injected into the generation prompt');
+        }
+      }catch(e){ status('Linkup grounding failed ('+e.message+') — generating without it.'); }
+    } else {
+      status('Grounding is on but no Linkup key is saved under Shared credentials — generating without it.');
+    }
+  }
+  const tpl=document.getElementById('synTemplate').value;
+  let raw=[], stalls=0, preDropped=0;
+  while(raw.length<target && !synAbort){
+    const want=Math.min(10, target-raw.length);
+    const prompt=tpl.split('{specialty}').join(specialty||'general knowledge').split('{count}').join(String(want))+groundingText;
+    try{
+      const batch=await synCallBatch(provider, {key, model, base: document.getElementById('synBase').value.trim()}, prompt);
+      const normed=batch.map(r=>normalizeSynRow(r, kind)).filter(Boolean);
+      preDropped += batch.length - normed.length;
+      if(!normed.length){ stalls++; if(stalls>=2) break; }
+      else { stalls=0; raw=raw.concat(normed); }
+    }catch(e){ status('Provider call failed: '+e.message+' — stopped with '+raw.length+' rows.'); break; }
+    prog.style.width=Math.min(100, Math.round(raw.length/target*100))+'%';
+    status('Generated '+raw.length+' of '+target+' rows…');
+  }
+  document.getElementById('synCancel').style.display='none';
+  document.getElementById('synGo').disabled=false;
+  synRunning=false;
+  if(synAbort){ status('Generation cancelled — '+raw.length+' rows collected, nothing saved.'); return; }
+  const gate=qualityGate(raw, kind);
+  gate.dropped.schema+=preDropped; gate.totalIn+=preDropped;
+  renderSynGate(gate, sources);
+  if(!gate.kept.length){ status('The quality gate dropped every row — nothing was saved. Try a clearer specialty or another model.'); return; }
+  const meta={id:'custom-'+uid(), name, kind, kindLabel:(SYN_KINDS[kind]||{}).label||'Instruction', specialty, ts:Date.now()};
+  try{ await idbPut(meta.id, gate.kept); }
+  catch(e){ status('Could not store the pack in this browser: '+e.message); return; }
+  customPackMeta.unshift(meta);
+  lsSet('mf_custom_packs', customPackMeta);
+  addPackToCatalog(meta, gate.kept);
+  renderCustomPackList(); renderPacks();
+  const bytes=inlinePayloadSize([PACKS.find(p=>p.id===meta.id)]);
+  const droppedTotal=Object.values(gate.dropped).reduce((a,b)=>a+b,0);
+  alog('synthetic', 'pack "'+name+'" generated with the user\'s '+provider+' key: '+gate.kept.length+' rows kept of '+raw.length+' ('+droppedTotal+' dropped by the gate)'+(sources.length?', grounded with '+sources.length+' Linkup sources':''));
+  status('Saved "'+name+'" — '+gate.kept.length+' rows. It is in the catalog now and can be added to any job. Inline size in a job notebook: ~'+Math.round(bytes/1024)+' KB.'+(bytes>JC_PAYLOAD_WARN?' That is over the ~2 MB comfort line — expect slow notebook pushes.':''));
+}
+
+// ---------- Custom packs in the catalog ----------
+function addPackToCatalog(meta, rows){
+  customRows[meta.id]=rows;
+  if(PACKS.some(p=>p.id===meta.id)) return;
+  PACKS.push({id: meta.id, name: meta.name, cat: meta.kindLabel, kind: meta.kindLabel, custom: true,
+    status:'ready', statusLabel:'Your pack', source:'Generated by you', size: rows.length,
+    examples: rows.length+' examples', evalSize:'held out inside the run',
+    license:'Yours — generated with your own key',
+    scorer: meta.kind==='debugging' ? 'Execution — fixes are run against the generated unit tests' : 'Reference match on held-out rows',
+    blurb: meta.specialty ? ('Generated for: '+meta.specialty) : 'A pack you generated in the Job Center.'});
+}
+function renderCustomPackList(){
+  let el=document.getElementById('customPackList');
+  if(!el){
+    const g=document.getElementById('synGate'); if(!g) return;
+    el=document.createElement('div'); el.id='customPackList'; g.parentNode.appendChild(el);
+  }
+  if(!customPackMeta.length){ el.innerHTML=''; return; }
+  el.innerHTML='<h4 style="margin:16px 0 4px">Your generated packs</h4>'+customPackMeta.map(m=>'<div class="histrow"><strong>'+esc(m.name)+'</strong><span class="note">'+esc(m.kindLabel)+' · '+((customRows[m.id]||[]).length)+' rows · stored in this browser</span><button type="button" class="cta secondary" data-del-pack="'+m.id+'">Delete pack</button></div>').join('');
+  el.querySelectorAll('[data-del-pack]').forEach(b=>b.addEventListener('click', async ()=>{
+    const id=b.dataset.delPack;
+    customPackMeta=customPackMeta.filter(m=>m.id!==id);
+    lsSet('mf_custom_packs', customPackMeta);
+    delete customRows[id];
+    const ix=PACKS.findIndex(p=>p.id===id); if(ix>=0) PACKS.splice(ix, 1);
+    sel.packs=sel.packs.filter(x=>x!==id); if(!sel.packs.length) sel.packs=['python-debugging'];
+    try{ await idbDel(id); }catch(e){}
+    alog('synthetic', 'custom pack deleted: '+id);
+    renderPacks(); renderCustomPackList();
+  }));
+}
+async function loadCustomPacks(){
+  for(const meta of customPackMeta){
+    try{ const rows=await idbGet(meta.id); if(rows && rows.length) addPackToCatalog(meta, rows); }catch(e){}
+  }
+  if(customPackMeta.length) renderPacks();
+  renderCustomPackList();
+}
+
+// ---------- Init ----------
+let attachTarget=null;
+function jcInit(){
+  JC.jobs=lsGet('mf_jobs', []);
+  JC.log=lsGet('mf_log', []);
+  JC.notifs=lsGet('mf_notifs', []);
+  JC.reports=lsGet('mf_reports', []);
+  Object.assign(JC.creds, lsGet('mf_jc_creds', {}));
+  JC.webhook=Object.assign({url:'', on:false}, lsGet('mf_webhook', {}));
+  customPackMeta=lsGet('mf_custom_packs', []);
+  if(!JC.creds.kgUser){ try{ JC.creds.kgUser=localStorage.getItem('mf_kg_user')||''; }catch(e){} }
+  const fields={jcKgUser:'kgUser', jcKgKey:'kgKey', jcHfToken:'hfToken', jcWcKey:'wcKey', jcWcEnv:'wcEnv', jcModalToken:'modalToken', jcLinkupKey:'linkupKey'};
+  Object.keys(fields).forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.value=JC.creds[fields[id]]||'';
+    el.addEventListener('input', ()=>{
+      JC.creds[fields[id]]=el.value.trim();
+      lsSet('mf_jc_creds', JC.creds);
+      if(fields[id]==='kgUser'){ try{ localStorage.setItem('mf_kg_user', JC.creds.kgUser); }catch(e){} }
+    });
+  });
+  const whUrl=document.getElementById('whUrl'), whOn=document.getElementById('whOn');
+  if(whUrl){ whUrl.value=JC.webhook.url||''; whUrl.addEventListener('input', ()=>{ JC.webhook.url=whUrl.value.trim(); lsSet('mf_webhook', JC.webhook); }); }
+  if(whOn){ whOn.value=JC.webhook.on?'on':'off'; whOn.addEventListener('change', ()=>{ JC.webhook.on=whOn.value==='on'; lsSet('mf_webhook', JC.webhook); }); }
+  document.getElementById('addFromCreate').addEventListener('click', ()=>openJobForm(null, prefillFromCreate()));
+  document.getElementById('addBlank').addEventListener('click', ()=>openJobForm(null, null));
+  document.getElementById('stopAll').addEventListener('click', ()=>{
+    let n=0;
+    JC.jobs.slice().forEach(j=>{ if(j.state==='queued' || JC_ACTIVE.includes(j.state)){ cancelJob(j, true); n++; } });
+    if(n) alog('stop-all', 'user pressed Stop All — '+n+' job(s) cancelled');
+    saveJobs(); renderJobs(); checkDrained();
+  });
+  const fileIn=document.createElement('input');
+  fileIn.type='file'; fileIn.id='jcFile'; fileIn.accept='.json,application/json'; fileIn.style.display='none';
+  document.body.appendChild(fileIn);
+  fileIn.addEventListener('change', ()=>{
+    const f=fileIn.files[0];
+    if(!f || !attachTarget) return;
+    const job=attachTarget; attachTarget=null;
+    f.text().then(t=>{
+      try{
+        const results=JSON.parse(t);
+        job.adapterUrl='';
+        alog('results', 'job "'+job.name+'": results.json attached by the user from their Modal run');
+        gradeJob(job, results);
+      }catch(e){ alog('results-failed', 'job "'+job.name+'": attached file was not valid results JSON ('+e.message+')'); }
+    });
+    fileIn.value='';
+  });
+  document.getElementById('jobList').addEventListener('click', e=>{
+    const b=e.target.closest('[data-act]'); if(!b) return;
+    const row=e.target.closest('[data-job]');
+    const job=row && jobById(row.dataset.job); if(!job) return;
+    const act=b.dataset.act;
+    if(act==='cancel') cancelJob(job);
+    else if(act==='remove') removeJob(job);
+    else if(act==='dup') duplicateJob(job);
+    else if(act==='up') moveJob(job, -1);
+    else if(act==='down') moveJob(job, 1);
+    else if(act==='edit') openJobForm(job, null);
+    else if(act==='dlpkg') downloadModalPackage(job);
+    else if(act==='markrun'){ job.state='running'; alog('modal', 'job "'+job.name+'" marked running by the user under their own Modal'); saveJobs(); renderJobs(); }
+    else if(act==='attach'){ attachTarget=job; fileIn.click(); }
+    else if(act==='report'){
+      const rp=JC.reports.find(x=>x.id===job.reportId);
+      if(rp){ document.getElementById('reportBody').innerHTML=reportHTML(rp.report, 'Report — '+rp.jobName); switchView('report'); }
+    }
+  });
+  document.getElementById('logExport').addEventListener('click', ()=>{
+    const blob=new Blob([JSON.stringify(JC.log, null, 2)], {type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='autopilot-log.json'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('logClear').addEventListener('click', ()=>{ JC.log=[]; lsSet('mf_log', []); renderLog(); });
+  document.getElementById('notifEnable').addEventListener('click', ()=>{
+    if(!('Notification' in window)) return;
+    Notification.requestPermission().then(()=>renderNotifs());
+  });
+  document.getElementById('notifRead').addEventListener('click', ()=>{
+    JC.notifs.forEach(n=>{ n.read=true; });
+    lsSet('mf_notifs', JC.notifs); renderNotifs(); updateBell();
+  });
+  const imp=document.getElementById('importFlagship');
+  if(imp) imp.addEventListener('click', e=>{ e.preventDefault(); importFlagship(); });
+  const synProv=document.getElementById('synProvider');
+  synProv.addEventListener('change', ()=>{
+    document.getElementById('synBaseWrap').style.display = synProv.value==='custom' ? '' : 'none';
+  });
+  const synKind=document.getElementById('synKind');
+  const setTpl=()=>{ document.getElementById('synTemplate').value=synTemplate(synKind.value); };
+  synKind.addEventListener('change', setTpl);
+  setTpl();
+  document.getElementById('synGo').addEventListener('click', runGeneration);
+  document.getElementById('synCancel').addEventListener('click', ()=>{ synAbort=true; });
+  renderJobs(); renderLog(); renderNotifs(); renderReportHistory(); updateBell();
+  loadCustomPacks();
+  reconcile();
+  setInterval(runnerTick, 4000);
+  runnerTick();
+}
+jcInit();
+</script>
+
+</body>
+</html>

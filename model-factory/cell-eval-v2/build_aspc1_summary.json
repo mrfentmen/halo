@@ -1,0 +1,11 @@
+{
+ "line": "AsPC-1",
+ "shards": 191,
+ "aspc1_cells_pooled": 132112,
+ "conditions_built": 1173,
+ "frozen_eval_rows": 1139,
+ "frozen_eval_samples_missing_from_pooled": [],
+ "extra_conditions_beyond_frozen_eval": 34,
+ "prompts_differing_from_v1_eval": 430,
+ "skipped_conditions": 133
+}

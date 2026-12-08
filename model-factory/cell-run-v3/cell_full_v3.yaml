@@ -1,0 +1,72 @@
+# Halo SFT FULL config v3 (raw targets, deepened harvest) — CellGemma E4B (google/cellgemma-e4b) on the Tahoe
+# PANC-1 cell pack, LoRA, single GPU. Derived from the PROVEN smoke config
+# (cell-smoke/cell_smoke.yaml, app ap-JRvvgdgwzbFK5IgfhxsdAB, rc=0) with only
+# the full-run changes: full train.jsonl (conversation-wrapped), 3 epochs,
+# recorded seed, per-epoch checkpoint saves.
+# Launch: python scripts/training/sft.py <this config>
+
+# --- Model ---
+# Local assembled dir: cellgemma-e4b snapshot + chat_template.jinja from
+# google/gemma-4-E4B-it (CellGemma ships no chat template; the canonical
+# Gemma 4 template is added next to the checkpoint, unmodified weights).
+model_name_or_path: /workspace/model/cellgemma-e4b
+
+# --- Dataset ---
+dataset:
+- /workspace/data/train_conv.jsonl
+conversation_field: prompt
+test_size: 0.05
+
+# --- Seed (competition requires a recorded seed) ---
+seed: 20261206
+
+# --- LoRA (shipped SFT LoRA recipes run lr 1e-4) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Attention & sequence ---
+attn_implementation: sdpa
+# 8192, per the smoke finding: gene symbols fragment into >1 token each
+# under plain text tokenization, so real rows run ~5K tokens.
+max_length: 8192
+
+# --- Training (full: 3 epochs over 1,069 rows; effective batch 2x2=4,
+# ~762 optimizer steps after the 5% test split) ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 2
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 1
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Completions-only loss (Gemma 4 assistant template, as the shipped
+# Gemma 4 example) ---
+train_on_completions_only: true
+assistant_message_template: "<|turn>model\n"
+# The Gemma 4 template closes turns with <turn|>, not <eos>; the collator
+# needs eos_token set to the turn terminator (sft.py startup check).
+eos_token: "<turn|>"
+
+# --- Checkpointing & logging ---
+save_steps: 254
+save_total_limit: 3
+save_only_model: true
+output_dir: /workspace/output/cell-full-v3
+logging_steps: 10
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
